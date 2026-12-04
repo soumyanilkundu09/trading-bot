@@ -1,4 +1,4 @@
-# Trade Log — Last Updated: 2026-09-21 12:20 ET (pre-market run)
+# Trade Log — Last Updated: 2026-12-04 08:30 ET (pre-market run — gate FAILED; watchlist not re-scored, stale from 2026-09-21)
 **Trading mode:** PAPER
 
 > Source of truth for all trade state. Updated by every agent run.
