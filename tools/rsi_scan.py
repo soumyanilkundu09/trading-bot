@@ -26,7 +26,8 @@ Separate screen, evaluated independently of the tiers (a stock can be in both):
     - No daily RSI condition, no entry filters
 
 No other parameters (volume, sector, resistance, etc.) are evaluated here.
-The global gate (P1) is checked once at the top — if it fails, scan is skipped.
+The global gate (P1) is checked once at the top and reported in the output.
+It is informational: the scan runs and returns stocks whether it passes or fails.
 
 Usage:
     python tools/rsi_scan.py                  # S&P 500 + universe.json
@@ -133,6 +134,7 @@ def classify_ticker(symbol: str, market_gap_dates: set | None = None) -> dict:
 
         # Entry filters — applied to GFS and BULLISH; NOT to Advance GFS
         filter_reason = None
+        matched_tier = tier
         if tier in ("GFS", "BULLISH"):
             ef = a.entry_filter
             if ef.get("near_resistance"):
@@ -152,7 +154,7 @@ def classify_ticker(symbol: str, market_gap_dates: set | None = None) -> dict:
             "daily_brs": daily_brs,
             "abct1": abct1,
             "daily_ok_reason": "brs" if (daily_brs and not (39 <= a.daily_rsi <= 45)) else "rsi_zone",
-            **({"filter_reason": filter_reason} if filter_reason else {}),
+            **({"filter_reason": filter_reason, "filtered_from": matched_tier} if filter_reason else {}),
         }
     except Exception as e:
         return {"symbol": symbol, "tier": "ERROR", "error": str(e)}
@@ -249,11 +251,12 @@ def main():
     ap.add_argument(
         "--no-gate",
         action="store_true",
-        help="Skip P1 global gate check (for testing)",
+        help="Don't fetch macro data / report the P1 global gate",
     )
     args = ap.parse_args()
 
-    # P1 global gate — if market isn't POSITIVE, skip scan
+    # P1 global gate — reported only; it never stops the scan or removes stocks
+    gate_passed, gate_reason = None, "not checked (--no-gate)"
     if not args.no_gate:
         sys.stderr.write("[rsi_scan] Checking global gate (P1)...\n")
         macro = md.macro_snapshot()
@@ -261,23 +264,10 @@ def main():
         spx_m = macro.get("sp500_monthly_rsi", 0)
         spx_w = macro.get("sp500_weekly_rsi", 0)
         dxy = macro.get("dxy_20d_change_pct", 0)
-        gate_ok = spx_m > 60 and spx_w > 50 and vix < 25 and dxy < 3.0
-        if not gate_ok:
-            result = {
-                "gate_passed": False,
-                "gate_reason": f"SPX_M={spx_m} SPX_W={spx_w} VIX={vix} DXY_20d={dxy}%",
-                "GFS": [],
-                "ADVANCE_GFS": [],
-                "BULLISH": [],
-                "ABCT1": [],
-                "filtered": [],
-                "total_scanned": 0,
-                "error_count": 0,
-            }
-            print(json.dumps(result, indent=2))
-            return
+        gate_passed = bool(spx_m > 60 and spx_w > 50 and vix < 25 and dxy < 3.0)
+        gate_reason = f"SPX_M={spx_m} SPX_W={spx_w} VIX={vix} DXY_20d={dxy}%"
         sys.stderr.write(
-            f"[rsi_scan] Gate PASSED — SPX_M={spx_m} SPX_W={spx_w} VIX={vix}\n"
+            f"[rsi_scan] Gate {'PASSED' if gate_passed else 'FAILED'} (informational) — {gate_reason}\n"
         )
 
     tickers = get_universe(sp500=not args.no_sp500)
@@ -289,7 +279,8 @@ def main():
         sys.stderr.write(f"[rsi_scan] Market-wide gap days (excluded from stock filter): {sorted(market_gap_dates)}\n")
 
     results = run_scan(tickers, workers=args.workers, market_gap_dates=market_gap_dates)
-    results["gate_passed"] = True
+    results["gate_passed"] = gate_passed
+    results["gate_reason"] = gate_reason
 
     print(json.dumps(results, indent=2))
 
