@@ -17,8 +17,8 @@ Read the **Closed Trades** and **Open Positions** sections, filter to this week'
 
   | Tier | Entries | Wins | Win Rate | Avg R |
   |------|---------|------|----------|-------|
-  | EB Pullback | | | | |
-  | EB Momentum | | | | |
+  | GFS | | | | |
+  | Advance GFS | | | | |
   | Bullish | | | | |
 
 - Adherence: did any run violate a guardrail? (over weekly budget, position cap, sized wrong, skipped a mandatory exit?)
@@ -34,7 +34,7 @@ Grade on **process adherence first, returns second** (Malkan: patience > activit
 ### 3. Sector review
 - Review the sector loss tracker in **Weekly Tracker** section of `memory/TRADE-LOG.md`. Any sector paused after 2 consecutive losses → decide whether to re-enable for next week.
   - Re-enable only if the sector ETF has regained **both** weekly RSI > 60 **AND** monthly RSI > 60 (consistent with the global gate).
-- Note sectors with momentum to favor next week (ETF in EB Pullback or EB Momentum tier).
+- Note sectors with momentum to favor next week (ETF in GFS or Advance GFS tier).
 
 ### 4. Reset the weekly budget
 In the **Weekly Tracker** section of `memory/TRADE-LOG.md`:
@@ -45,7 +45,7 @@ In the **Weekly Tracker** section of `memory/TRADE-LOG.md`:
 
 ### 5. Strategy reflection (propose only — never auto-edit the strategy file)
 - If a recurring pattern caused losses (e.g., entering too close to resistance P9 failing, momentum stops too tight), write a concrete suggestion in the weekly log.
-- **Tier-specific reflection:** Did Momentum positions (3-bar trailing stop, no fixed T1) outperform Pullback/Bullish positions (fixed T1, partial exit at resistance)? Any pattern worth adjusting?
+- **Tier-specific reflection:** Did Advance GFS positions (3-bar trailing stop, no fixed T1) outperform GFS/Bullish positions (fixed T1, partial exit at resistance)? Any pattern worth adjusting?
 - **Strategy doc update rule:** If a rule has proven itself across 2+ weeks OR has failed badly, also update `memory/TRADING-STRATEGY.md` in the **same commit** and call out the change explicitly under "Adjustments for Next Week".
 - If no change warranted, do NOT touch `memory/TRADING-STRATEGY.md`.
 
@@ -69,8 +69,8 @@ Append the following section to `memory/WEEKLY-REVIEW.md`:
 ### Tier Breakdown
 | Tier | Entries | Wins | Win Rate | Avg R |
 |------|---------|------|----------|-------|
-| EB Pullback | | | | |
-| EB Momentum | | | | |
+| GFS | | | | |
+| Advance GFS | | | | |
 | Bullish | | | | |
 
 ### Closed Trades This Week

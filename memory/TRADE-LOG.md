@@ -22,7 +22,7 @@
 
 | Ticker | Sector | Tier | Score | Max | Last Scored | Key Blockers | Notes |
 |--------|--------|------|-------|-----|-------------|--------------|-------|
-| CRWD | Technology | EB_MOMENTUM | 8/8 | 8 | 2026-09-21 | Chase (live +4.07% > 3% cap), P9 at live (~1.2% to res $250.30), daily bearish divergence | Scorer ENTER but BLOCKED; re-check after pullback (gap support $213–216) |
+| CRWD | Technology | ADVANCE_GFS | 8/8 | 8 | 2026-09-21 | Chase (live +4.07% > 3% cap), P9 at live (~1.2% to res $250.30), daily bearish divergence | Scorer ENTER but BLOCKED; re-check after pullback (gap support $213–216) |
 | DDOG | Technology | BULLISH | 5/10 | 10 | 2026-09-21 | P9 (2.04% to res), P10 (red vol 1.08x) | Tech P2 now passes (XLK W-RSI 63.37); 1 pt short of ENTER |
 | TXN | Technology | BULLISH | 5/10 | 10 | 2026-09-21 | P9 (0.23% — at resistance), P10 (1.01x) | Wait for resistance break / pullback |
 | SCHW | Financials | BULLISH | 4/10 | 10 | 2026-09-21 | P2 (Fin W-RSI 54.54 < 60), P9 (1.01% to res) | Needs Financials sector recovery |
@@ -66,7 +66,7 @@ Sector loss tracker: (all clear)
 - Max 5 open positions (Guardrail 8B). Max 3 new entries per week (Guardrail 8E).
 - Each position max 5% of equity, risk max 2% of capital per trade.
 - **Tier column is mandatory** — midday scan uses it to pick the correct exit rule.
-- EB_PULLBACK / BULLISH: T1 hit → close 50%, trail stop to prior swing low.
-- EB_MOMENTUM: no fixed T1. Trail stop using 3-bar daily candle low. Exit on trailing stop or BRS only.
+- GFS / BULLISH: T1 hit → close 50%, trail stop to prior swing low.
+- ADVANCE_GFS: no fixed T1. Trail stop using 3-bar daily candle low. Exit on trailing stop or BRS only.
 - Exit immediately if daily RSI < 40 (Bearish Range Shift) or stop hit (all tiers).
 - 2 consecutive losses in a sector → pause that sector until weekly review re-enables it.

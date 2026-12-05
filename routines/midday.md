@@ -9,7 +9,7 @@
 ### 1. Pull live position state
 - `python tools/alpaca_client.py --positions` → current price, unrealized P&L per position.
 - Reconcile against the **Open Positions** section of `memory/TRADE-LOG.md`. If Alpaca shows a position closed (a bracket stop or target filled since last run), record the exit.
-- For each open position, note the **Tier** from `memory/TRADE-LOG.md`: `EB_PULLBACK`, `EB_MOMENTUM`, or `BULLISH`.
+- For each open position, note the **Tier** from `memory/TRADE-LOG.md`: `GFS`, `ADVANCE_GFS`, or `BULLISH`.
 
 ### 2. For each open position, apply exit/management rules
 
@@ -27,21 +27,21 @@ Run `python tools/market_data.py --test <SYM>` to get fresh RSI + volume data.
 
 #### Rule 5 — Position management (TIER-SPECIFIC):
 
-**For EB_PULLBACK and BULLISH positions:**
+**For GFS and BULLISH positions:**
 - Reached **Target 1** (price at or above `T1` in `memory/TRADE-LOG.md`, or daily RSI approaching 60)?
   → Close 50% (`close_position(symbol, percentage=50)`), then trail the stop on the remaining half UP to the prior swing low (`replace_stop(symbol, new_stop)`).
 - Winner not yet at T1 but comfortably profitable?
   → Consider tightening stop toward breakeven if structure allows (don't choke a healthy trend).
 
-**For EB_MOMENTUM positions:**
+**For ADVANCE_GFS positions:**
 - Compute the **3-bar trailing stop**: the low of the 3 most recently completed daily candles (not the live candle).
   ```
   3_bar_low = min(daily_candle[-1].low, daily_candle[-2].low, daily_candle[-3].low)
   ```
 - If `3_bar_low > current_stop_in_TRADE-LOG` → raise the stop:
   `replace_stop(symbol, 3_bar_low)`, update the row in `memory/TRADE-LOG.md`, log the change.
-- If `3_bar_low ≤ current_stop` → no action needed. A zero-action midday on a Momentum position is correct — do not force a stop update.
-- **NEVER close 50% at a fixed price target for Momentum.** The only full-exit triggers are:
+- If `3_bar_low ≤ current_stop` → no action needed. A zero-action midday on an Advance GFS position is correct — do not force a stop update.
+- **NEVER close 50% at a fixed price target for Advance GFS.** The only full-exit triggers are:
   rules 1–4 above (stop hit, BRS RSI<40, high-vol red candle, macro negative).
 
 ### 3. Update state
@@ -53,11 +53,11 @@ Run `python tools/market_data.py --test <SYM>` to get fresh RSI + volume data.
 
 ### 4. Close out
 - If changes made: commit + push `memory/TRADE-LOG.md`.
-- **Telegram:** `🩺 Midday <date>: N open. Actions: <e.g. "Trailed FTNT stop to $X (Momentum 3-bar); T1 hit NVDA — closed 50%">. Portfolio P&L today: <±%>.`
+- **Telegram:** `🩺 Midday <date>: N open. Actions: <e.g. "Trailed FTNT stop to $X (Advance GFS 3-bar); T1 hit NVDA — closed 50%">. Portfolio P&L today: <±%>.`
   If no action needed: `🩺 Midday <date>: N positions, all healthy, no action.`
 
 ## Guardrails specific to this routine
 - NEVER opens new positions. Management only.
 - Exit-on-RSI-below-40 and stop-hit are non-negotiable, immediate market orders for all tiers.
 - No averaging down, ever. A losing position is cut, not reinforced.
-- EB Momentum positions: no fixed T1 exit. Trail only. Patience is correct here.
+- Advance GFS positions: no fixed T1 exit. Trail only. Patience is correct here.

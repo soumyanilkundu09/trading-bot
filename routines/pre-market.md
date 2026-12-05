@@ -33,18 +33,20 @@ The scanner applies **three tiers** per Malkan's RSI Speedometer:
 
 | Tier | Monthly RSI | Weekly RSI | Daily RSI | BRS |
 |------|-------------|------------|-----------|-----|
-| **EXTREMELY BULLISH PULLBACK** | > 60 | > 60 and ≤ 65 | 39–45 | or daily BRS |
-| **EXTREMELY BULLISH MOMENTUM** | > 60 | > 60 (no cap) | 59–65 | — |
+| **GFS** | > 60 | > 60 (no cap) | 39–45 | — |
+| **ADVANCE GFS** | > 60 | > 60 (no cap) | 59–65 | — |
 | **BULLISH** | > 60 | > 40 and < 60 | 39–45 | or daily BRS |
 
-Output is JSON with `EXTREMELY_BULLISH_PULLBACK`, `EXTREMELY_BULLISH_MOMENTUM`, and `BULLISH` arrays, each sorted by weekly RSI descending.
+**ABCT1** is a separate screen: Monthly RSI > 60 and Weekly RSI 59–65 (inclusive), with no daily RSI condition and no entry filters. Its stocks can also appear in a tier. It is informational only: do not plan entries from it.
+
+Output is JSON with `GFS`, `ADVANCE_GFS`, `BULLISH`, and `ABCT1` arrays, each sorted by weekly RSI descending.
 Capture `symbol`, `monthly_rsi`, `weekly_rsi`, `daily_rsi`, `daily_brs`, and `price` for each hit.
 
 If the scanner returns `gate_passed: false`, treat the same as Step 1 gate failure — write research log, notify Telegram, commit, STOP.
 
 ### 5. Rank, classify, and score
-- **Active Trade List — Pullback** (`EXTREMELY_BULLISH_PULLBACK` tier): pullback entry; daily RSI near 40 zone or BRS confirmed.
-- **Active Trade List — Momentum** (`EXTREMELY_BULLISH_MOMENTUM` tier): momentum continuation; daily RSI 59–65.
+- **Active Trade List — GFS** (`GFS` tier): pullback entry; daily RSI 39–45.
+- **Active Trade List — Advance GFS** (`ADVANCE_GFS` tier): momentum continuation; daily RSI 59–65.
 - **Watchlist** (`BULLISH` tier): re-score using `python tools/strategy_scorer.py --ticker <SYM> --sector <Sector> --tier BULLISH`. Update the Watchlist section of `memory/TRADE-LOG.md`.
 - Everything else is skipped.
 
@@ -102,7 +104,7 @@ LLY    | BULLISH      |  6/10 | ENTER ✅
 SCHW   | BULLISH      |  4/10 | WATCH
 MA     | BULLISH      |  3/10 | WATCH
 DDOG   | BULLISH      |  3/10 | WATCH
-ASML   | EB PULLBACK  |  2/10 | BELOW THRESHOLD
+ASML   | GFS          |  2/10 | BELOW THRESHOLD
 
 Scanned: N | Entering: X | Watching: Y
 ```

@@ -64,4 +64,4 @@ Notes: (plain-English paragraph — what moved, what held, any thesis changes, w
 ## Guardrails specific to this routine
 - No new entries. Reporting + watchlist maintenance only.
 - This routine is the daily reconciliation backstop — ensure `memory/TRADE-LOG.md` Open Positions exactly matches Alpaca before committing.
-- Never use `strategy_scorer.py` alone to re-score watchlist tickers — always classify tier first with `classify_ticker` / `rsi_scan.py`. A Momentum stock scored without `--tier EXTREMELY_BULLISH_MOMENTUM` will have P7 evaluated incorrectly.
+- Never use `strategy_scorer.py` alone to re-score watchlist tickers — always classify tier first with `classify_ticker` / `rsi_scan.py`. An Advance GFS stock scored without `--tier ADVANCE_GFS` will have P7 evaluated incorrectly.

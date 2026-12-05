@@ -2,11 +2,11 @@
 strategy_scorer.py — Malkan GFS 5-parameter entry scorer.
 
 Applies to all three RSI tiers produced by rsi_scan.py:
-  EXTREMELY_BULLISH_PULLBACK, EXTREMELY_BULLISH_MOMENTUM, BULLISH
+  GFS, ADVANCE_GFS, BULLISH
 
 Parameters (max 10 pts):
   P2  — Sector Strong             (2 pts)
-  P7  — Daily at Support/CIP/Gap  (2 pts) — skipped for EB Momentum (max becomes 8)
+  P7  — Daily at Support/CIP/Gap  (2 pts) — skipped for Advance GFS (max becomes 8)
   P8  — High Green Volume Daily   (1 pt)
   P9  — Not Near Resistance ≥5%  (4 pts)
   P10 — Recent Red Volume Low     (1 pt)
@@ -14,8 +14,8 @@ Parameters (max 10 pts):
 Decision: score ≥ 6 → ENTER, else SKIP.
 
 Usage:
-    python tools/strategy_scorer.py --ticker AAPL --sector Technology --tier EXTREMELY_BULLISH_PULLBACK
-    python tools/strategy_scorer.py --ticker FTNT --sector Technology --tier EXTREMELY_BULLISH_MOMENTUM --live
+    python tools/strategy_scorer.py --ticker AAPL --sector Technology --tier GFS
+    python tools/strategy_scorer.py --ticker FTNT --sector Technology --tier ADVANCE_GFS --live
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ CONFIG_DIR = os.path.join(os.path.dirname(__file__), "..", "config")
 
 WEIGHTS = {
     "P2":  2,   # Sector Strong (weekly RSI > 60)
-    "P7":  2,   # Daily at Support / CIP / Gap  [skipped for EB Momentum]
+    "P7":  2,   # Daily at Support / CIP / Gap  [skipped for Advance GFS]
     "P8":  1,   # High Green Volume Daily (last 6-7 green candles vs 20-day avg)
     "P9":  4,   # Not Near Resistance (≥5% upside to nearest resistance)
     "P10": 1,   # Recent Red Candles Low Volume (last 3-4 red candles vs 20-day avg)
@@ -74,11 +74,11 @@ class ScoreResult:
 def score_parameters(a: md.TickerAnalysis, sector: dict | None, tier: str) -> dict:
     """
     Evaluate P2, P7, P8, P9, P10 for the given tier.
-    P7 is skipped (0 pts, not counted against max) for EXTREMELY_BULLISH_MOMENTUM.
+    P7 is skipped (0 pts, not counted against max) for ADVANCE_GFS.
     Returns {param: (passed_bool, points, detail_str)}.
     """
     res = {}
-    is_momentum = (tier == "EXTREMELY_BULLISH_MOMENTUM")
+    is_advance_gfs = (tier == "ADVANCE_GFS")
 
     # P2 — Sector Strong: sector ETF weekly RSI > 60
     if sector and sector.get("ok"):
@@ -89,9 +89,9 @@ def score_parameters(a: md.TickerAnalysis, sector: dict | None, tier: str) -> di
         res["P2"] = (False, 0, "sector data unavailable")
 
     # P7 — Daily at Support / CIP / Gap (within ~2.5% of nearest support, or in CIP, or at gap)
-    # Skipped entirely for EB Momentum (stock is not expected to be at a support zone).
-    if is_momentum:
-        res["P7"] = (None, 0, "skipped for EB_MOMENTUM tier")
+    # Skipped entirely for Advance GFS (stock is not expected to be at a support zone).
+    if is_advance_gfs:
+        res["P7"] = (None, 0, "skipped for ADVANCE_GFS tier")
     else:
         sr = a.support_resistance
         near_support = sr.get("dist_to_support_pct", 99) <= 2.5
@@ -138,10 +138,10 @@ def build_trade_plan(a: md.TickerAnalysis, cfg: dict, capital: float, tier: str,
     """
     Compute entry, stop-loss, T1, and position size.
 
-    For EB_MOMENTUM: T1 is None — position is managed via 3-bar trailing stop
+    For ADVANCE_GFS: T1 is None — position is managed via 3-bar trailing stop
     in the midday-scan job; no fixed bracket target is set.
 
-    For EB_PULLBACK and BULLISH: T1 = nearest resistance above entry.
+    For GFS and BULLISH: T1 = nearest resistance above entry.
     """
     rc = cfg["market"]["risk_controls"]
     entry = float(live_price) if live_price else a.price
@@ -164,9 +164,9 @@ def build_trade_plan(a: md.TickerAnalysis, cfg: dict, capital: float, tier: str,
     cap_shares = math.floor(max_position_value / entry) if entry else 0
     shares = int(min(math.floor(raw_shares), cap_shares))
 
-    is_momentum = (tier == "EXTREMELY_BULLISH_MOMENTUM")
+    is_advance_gfs = (tier == "ADVANCE_GFS")
 
-    if is_momentum:
+    if is_advance_gfs:
         # No fixed target — trailing stop only (managed in midday scan)
         t1 = None
         t2 = None
@@ -191,14 +191,14 @@ def build_trade_plan(a: md.TickerAnalysis, cfg: dict, capital: float, tier: str,
         "position_pct_of_capital": round(shares * entry / capital * 100, 2) if capital else 0,
         "risk_amount": round(shares * risk_per_share, 2),
         "reward_risk_t1": reward_risk,
-        "trailing_stop_only": is_momentum,
+        "trailing_stop_only": is_advance_gfs,
     }
 
 
 # --------------------------------------------------------------------------
 # Orchestration
 # --------------------------------------------------------------------------
-def score_ticker(symbol: str, tier: str = "EXTREMELY_BULLISH_PULLBACK",
+def score_ticker(symbol: str, tier: str = "GFS",
                  sector_name: str | None = None,
                  macro: dict | None = None,
                  capital: float | None = None,
@@ -219,14 +219,14 @@ def score_ticker(symbol: str, tier: str = "EXTREMELY_BULLISH_PULLBACK",
 
     params = score_parameters(a, sector, tier)
 
-    # Separate skipped params (P7 for momentum) from scored ones
+    # Separate skipped params (P7 for Advance GFS) from scored ones
     passed = {k: v[2] for k, v in params.items() if v[0] is True}
     failed = {k: v[2] for k, v in params.items() if v[0] is False}
     detail = {k: {"passed": v[0], "points": v[1], "detail": v[2]} for k, v in params.items()}
     total = sum(v[1] for v in params.values())
 
-    is_momentum = (tier == "EXTREMELY_BULLISH_MOMENTUM")
-    effective_max = MAX_SCORE - (WEIGHTS["P7"] if is_momentum else 0)
+    is_advance_gfs = (tier == "ADVANCE_GFS")
+    effective_max = MAX_SCORE - (WEIGHTS["P7"] if is_advance_gfs else 0)
 
     decision = "ENTER" if total >= ENTER_THRESHOLD else "SKIP"
 
@@ -257,7 +257,7 @@ def main():
     ap = argparse.ArgumentParser(description="Malkan 5-parameter entry scorer")
     ap.add_argument("--ticker", required=True)
     ap.add_argument("--tier", required=True,
-                    choices=["EXTREMELY_BULLISH_PULLBACK", "EXTREMELY_BULLISH_MOMENTUM", "BULLISH"],
+                    choices=["GFS", "ADVANCE_GFS", "BULLISH"],
                     help="RSI tier from the pre-market scan")
     ap.add_argument("--sector", default=None, help="Sector name (e.g. Technology) for P2")
     ap.add_argument("--capital", type=float, default=None)

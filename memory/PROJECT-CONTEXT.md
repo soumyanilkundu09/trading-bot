@@ -27,7 +27,7 @@ Runs five scheduled routines Mon–Fri. Paper trading by default; REAL requires 
 | 16:30 Fri only | Weekly review | `routines/weekly-review.md` |
 
 ## Python Tools (`tools/`)
-- `rsi_scan.py` — 3-tier RSI scanner (EB Pullback, EB Momentum, Bullish)
+- `rsi_scan.py` — 3-tier RSI scanner (GFS, Advance GFS, Bullish)
 - `strategy_scorer.py` — 5-parameter 10-pt entry scorer
 - `market_data.py` — price, RSI, volume, support/resistance data
 - `alpaca_client.py` — Alpaca API wrapper (orders, positions, account)

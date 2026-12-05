@@ -11,8 +11,8 @@
 - **Validate freshness:** check the "Last Run: YYYY-MM-DD" header. If date ≠ today → log "Research log is stale (dated X, expected Y)", send Telegram alert, STOP. Do not trade on yesterday's data.
 - If gate was FAILED in the log → log "No research/plan for today — gate failed at pre-market", notify, STOP.
 - Extract three candidate lists:
-  - **Active — EB Pullback**: all rows from the EXTREMELY BULLISH PULLBACK table
-  - **Active — EB Momentum**: all rows from the EXTREMELY BULLISH MOMENTUM table
+  - **Active — GFS**: all rows from the GFS table
+  - **Active — Advance GFS**: all rows from the ADVANCE GFS table
   - **Active — Bullish**: all rows from the BULLISH table
 - All three are eligible for same-day entry (subject to the gauntlet in Step 3).
 
@@ -29,7 +29,7 @@ Apply these checks to every candidate regardless of tier — first failure block
    python tools/strategy_scorer.py --ticker <SYM> --sector <Sector> --tier <TIER> --live
    ```
    - Score must be **≥ 6** to proceed.
-   - For EB Momentum: P7 is automatically skipped (max score = 8); threshold remains ≥ 6.
+   - For Advance GFS: P7 is automatically skipped (max score = 8); threshold remains ≥ 6.
    - If score < 6 → skip with reason "scorer failed (score=X/Y, failed: [params])".
 
 3. **Not chasing**: live price must be ≤ 3% above yesterday's close. If chasing → watchlist, do not enter.
@@ -45,12 +45,12 @@ Only candidates clearing all 6 checks proceed to Step 4. Use the `trade_plan` fr
 ### 4. Place the order (PAPER mode)
 For each survivor, use the scorer's `trade_plan`:
 
-**EB Pullback and Bullish:**
+**GFS and Bullish:**
 - Submit a **bracket order** via `AlpacaClient().place_bracket_order(symbol, shares, stop_loss, target1)`.
 - Stop = entry candle low (from `trade_plan.stop_loss`). T1 = nearest resistance (from `trade_plan.target1`).
 - This attaches stop-loss AND take-profit atomically — position is never unprotected.
 
-**EB Momentum:**
+**Advance GFS:**
 - Submit a **stop-only order** (no fixed T1 bracket): `AlpacaClient().place_order(symbol, shares, stop_loss)`.
 - `trade_plan.trailing_stop_only == True` confirms this path.
 - The trailing stop is managed dynamically in the midday routine (3-bar candle low).
@@ -60,7 +60,7 @@ Confirm the order was accepted; capture order id + status. If REAL mode and unat
 
 ### 5. Update state
 For each trade entered, append to the **Open Positions** section of `memory/TRADE-LOG.md` with full thesis:
-- Ticker, Sector, Tier (EB_PULLBACK / EB_MOMENTUM / BULLISH)
+- Ticker, Sector, Tier (GFS / ADVANCE_GFS / BULLISH)
 - Entry Date, Entry $, Shares, Stop $, T1 $, T2 $, Status
 - **Thesis**: why this setup — tier, catalyst, P2/P7/P8/P9/P10 pass/fail summary, R/R ratio, order ID
 
@@ -81,4 +81,4 @@ Update the `Last Updated` timestamp at the top of `memory/TRADE-LOG.md`.
 - Every block → structured 8F alert via `telegram_notify.guardrail_block(...)`. No silent skips.
 - Never exceed weekly budget or position cap even if multiple A+ setups appear — take the highest-scored ones up to the limit.
 - Position size comes from the scorer's `trade_plan` (2% risk, 5% cap). Do not override.
-- EB Momentum positions MUST use stop-only orders — never set a fixed bracket T1 for momentum.
+- Advance GFS positions MUST use stop-only orders — never set a fixed bracket T1 for momentum.

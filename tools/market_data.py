@@ -356,7 +356,7 @@ def get_market_gap_down_dates(lookback_candles: int = 7) -> set:
 
 def check_entry_filters(df: pd.DataFrame, market_gap_dates: set | None = None) -> dict:
     """
-    Two pre-entry filters for BULLISH and EB Pullback tiers (NOT applied to EB Momentum).
+    Two pre-entry filters for BULLISH and GFS tiers (NOT applied to Advance GFS).
 
     near_resistance:
       True if current price is within 5% of either:

@@ -3,12 +3,12 @@ rsi_scan.py — Three-tier RSI pre-market scanner (Malkan GFS simplified entry s
 
 Classifies every ticker in the expanded universe into three tiers:
 
-  EXTREMELY_BULLISH_PULLBACK:
+  GFS:
     - Monthly RSI > 60
-    - Weekly RSI > 60 AND <= 65  (trending but not extended)
-    - Daily RSI 39–45  OR  daily Bullish Range Shift
+    - Weekly RSI > 60 (no upper cap)
+    - Daily RSI 39–45  (no BRS alternative)
 
-  EXTREMELY_BULLISH_MOMENTUM:
+  ADVANCE_GFS:
     - Monthly RSI > 60
     - Weekly RSI > 60 (no upper cap)
     - Daily RSI 59–65  (no BRS alternative)
@@ -17,6 +17,13 @@ Classifies every ticker in the expanded universe into three tiers:
     - Monthly RSI > 60
     - Weekly RSI > 40 AND < 60   (neutral zone, approaching bullish)
     - Daily RSI 39–45  OR  daily Bullish Range Shift
+
+Separate screen, evaluated independently of the tiers (a stock can be in both):
+
+  ABCT1:
+    - Monthly RSI > 60
+    - Weekly RSI 59–65 (inclusive)
+    - No daily RSI condition, no entry filters
 
 No other parameters (volume, sector, resistance, etc.) are evaluated here.
 The global gate (P1) is checked once at the top — if it fails, scan is skipped.
@@ -97,9 +104,9 @@ def classify_ticker(symbol: str, market_gap_dates: set | None = None) -> dict:
     Fetch RSI data for one ticker and classify into a tier.
 
     Returns a dict with keys:
-      symbol, tier, price, monthly_rsi, weekly_rsi, daily_rsi, daily_brs
+      symbol, tier, price, monthly_rsi, weekly_rsi, daily_rsi, daily_brs, abct1
     tier is one of:
-      EXTREMELY_BULLISH_PULLBACK | EXTREMELY_BULLISH_MOMENTUM | BULLISH | NONE | ERROR
+      GFS | ADVANCE_GFS | BULLISH | NONE | ERROR
     """
     try:
         a = md.analyze_ticker(symbol, market_gap_dates=market_gap_dates)
@@ -107,24 +114,26 @@ def classify_ticker(symbol: str, market_gap_dates: set | None = None) -> dict:
             return {"symbol": symbol, "tier": "ERROR", "error": a.error}
 
         daily_brs = bool(a.range_shift_daily.get("bullish_range_shift"))
-        daily_pullback_ok = (39 <= a.daily_rsi <= 45) or daily_brs
+        daily_in_pullback_band = 39 <= a.daily_rsi <= 45
+        daily_pullback_ok = daily_in_pullback_band or daily_brs   # BULLISH tier
         daily_momentum_ok = (59 <= a.daily_rsi <= 65)
         monthly_ok = a.monthly_rsi > 60
+        abct1 = monthly_ok and 59 <= a.weekly_rsi <= 65
 
         if not monthly_ok:
             tier = "NONE"
-        elif 60 < a.weekly_rsi <= 65 and daily_pullback_ok:
-            tier = "EXTREMELY_BULLISH_PULLBACK"
+        elif a.weekly_rsi > 60 and daily_in_pullback_band:
+            tier = "GFS"
         elif a.weekly_rsi > 60 and daily_momentum_ok:
-            tier = "EXTREMELY_BULLISH_MOMENTUM"
+            tier = "ADVANCE_GFS"
         elif 40 < a.weekly_rsi < 60 and daily_pullback_ok:
             tier = "BULLISH"
         else:
             tier = "NONE"
 
-        # Entry filters — applied to EB Pullback and BULLISH; NOT to EB Momentum
+        # Entry filters — applied to GFS and BULLISH; NOT to Advance GFS
         filter_reason = None
-        if tier in ("EXTREMELY_BULLISH_PULLBACK", "BULLISH"):
+        if tier in ("GFS", "BULLISH"):
             ef = a.entry_filter
             if ef.get("near_resistance"):
                 tier = "NONE"
@@ -141,6 +150,7 @@ def classify_ticker(symbol: str, market_gap_dates: set | None = None) -> dict:
             "weekly_rsi": a.weekly_rsi,
             "daily_rsi": a.daily_rsi,
             "daily_brs": daily_brs,
+            "abct1": abct1,
             "daily_ok_reason": "brs" if (daily_brs and not (39 <= a.daily_rsi <= 45)) else "rsi_zone",
             **({"filter_reason": filter_reason} if filter_reason else {}),
         }
@@ -159,18 +169,20 @@ def run_scan(tickers: list[str], workers: int = 8,
 
     Returns:
       {
-        "EXTREMELY_BULLISH_PULLBACK": [...],
-        "EXTREMELY_BULLISH_MOMENTUM": [...],
+        "GFS": [...],
+        "ADVANCE_GFS": [...],
         "BULLISH": [...],
+        "ABCT1": [...],      # independent screen; overlaps the tiers
         "filtered": [...],   # passed RSI tiers but blocked by entry filters
         "total_scanned": N,
         "error_count": N,
       }
     sorted by weekly_rsi descending within each tier.
     """
-    eb_pullback: list[dict] = []
-    eb_momentum: list[dict] = []
+    gfs: list[dict] = []
+    advance_gfs: list[dict] = []
     bull: list[dict] = []
+    abct1: list[dict] = []
     filtered: list[dict] = []
     errors: list[dict] = []
     done = 0
@@ -182,10 +194,12 @@ def run_scan(tickers: list[str], workers: int = 8,
             done += 1
             r = fut.result()
             tier = r.get("tier", "NONE")
-            if tier == "EXTREMELY_BULLISH_PULLBACK":
-                eb_pullback.append(r)
-            elif tier == "EXTREMELY_BULLISH_MOMENTUM":
-                eb_momentum.append(r)
+            if r.get("abct1"):
+                abct1.append(r)
+            if tier == "GFS":
+                gfs.append(r)
+            elif tier == "ADVANCE_GFS":
+                advance_gfs.append(r)
             elif tier == "BULLISH":
                 bull.append(r)
             elif tier == "ERROR":
@@ -195,15 +209,17 @@ def run_scan(tickers: list[str], workers: int = 8,
             if done % 25 == 0 or done == total:
                 sys.stderr.write(f"[rsi_scan] {done}/{total} scanned\n")
 
-    eb_pullback.sort(key=lambda x: x.get("weekly_rsi", 0), reverse=True)
-    eb_momentum.sort(key=lambda x: x.get("weekly_rsi", 0), reverse=True)
+    gfs.sort(key=lambda x: x.get("weekly_rsi", 0), reverse=True)
+    advance_gfs.sort(key=lambda x: x.get("weekly_rsi", 0), reverse=True)
     bull.sort(key=lambda x: x.get("weekly_rsi", 0), reverse=True)
     filtered.sort(key=lambda x: x.get("weekly_rsi", 0), reverse=True)
+    abct1.sort(key=lambda x: x.get("weekly_rsi", 0), reverse=True)
 
     return {
-        "EXTREMELY_BULLISH_PULLBACK": eb_pullback,
-        "EXTREMELY_BULLISH_MOMENTUM": eb_momentum,
+        "GFS": gfs,
+        "ADVANCE_GFS": advance_gfs,
         "BULLISH": bull,
+        "ABCT1": abct1,
         "filtered": filtered,
         "total_scanned": total,
         "error_count": len(errors),
@@ -217,7 +233,7 @@ def run_scan(tickers: list[str], workers: int = 8,
 
 def main():
     ap = argparse.ArgumentParser(
-        description="Three-tier RSI scanner — EB Pullback / EB Momentum / Bullish"
+        description="Three-tier RSI scanner — GFS / Advance GFS / Bullish"
     )
     ap.add_argument(
         "--no-sp500",
@@ -250,9 +266,10 @@ def main():
             result = {
                 "gate_passed": False,
                 "gate_reason": f"SPX_M={spx_m} SPX_W={spx_w} VIX={vix} DXY_20d={dxy}%",
-                "EXTREMELY_BULLISH_PULLBACK": [],
-                "EXTREMELY_BULLISH_MOMENTUM": [],
+                "GFS": [],
+                "ADVANCE_GFS": [],
                 "BULLISH": [],
+                "ABCT1": [],
                 "filtered": [],
                 "total_scanned": 0,
                 "error_count": 0,
@@ -279,15 +296,15 @@ def main():
     # Human-readable summary to stderr
     sys.stderr.write(
         f"\n=== RSI SCAN RESULTS ===\n"
-        f"EXTREMELY BULLISH PULLBACK ({len(results['EXTREMELY_BULLISH_PULLBACK'])} stocks):\n"
+        f"GFS ({len(results['GFS'])} stocks):\n"
     )
-    for r in results["EXTREMELY_BULLISH_PULLBACK"]:
+    for r in results["GFS"]:
         brs_tag = " [BRS]" if r.get("daily_brs") else ""
         sys.stderr.write(
             f"  {r['symbol']:8s}  M={r['monthly_rsi']:5.1f}  W={r['weekly_rsi']:5.1f}  D={r['daily_rsi']:5.1f}{brs_tag}\n"
         )
-    sys.stderr.write(f"\nEXTREMELY BULLISH MOMENTUM ({len(results['EXTREMELY_BULLISH_MOMENTUM'])} stocks):\n")
-    for r in results["EXTREMELY_BULLISH_MOMENTUM"]:
+    sys.stderr.write(f"\nADVANCE GFS ({len(results['ADVANCE_GFS'])} stocks):\n")
+    for r in results["ADVANCE_GFS"]:
         sys.stderr.write(
             f"  {r['symbol']:8s}  M={r['monthly_rsi']:5.1f}  W={r['weekly_rsi']:5.1f}  D={r['daily_rsi']:5.1f}\n"
         )
@@ -296,6 +313,11 @@ def main():
         brs_tag = " [BRS]" if r.get("daily_brs") else ""
         sys.stderr.write(
             f"  {r['symbol']:8s}  M={r['monthly_rsi']:5.1f}  W={r['weekly_rsi']:5.1f}  D={r['daily_rsi']:5.1f}{brs_tag}\n"
+        )
+    sys.stderr.write(f"\nABCT1 ({len(results['ABCT1'])} stocks):\n")
+    for r in results["ABCT1"]:
+        sys.stderr.write(
+            f"  {r['symbol']:8s}  M={r['monthly_rsi']:5.1f}  W={r['weekly_rsi']:5.1f}  D={r['daily_rsi']:5.1f}\n"
         )
     sys.stderr.write(f"\nFILTERED OUT — passed RSI but blocked by entry filters ({len(results['filtered'])} stocks):\n")
     for r in results["filtered"]:
