@@ -1,4 +1,4 @@
-# Trade Log — Last Updated: 2026-09-21 12:20 ET (pre-market run)
+# Trade Log — Last Updated: 2026-12-21 07:40 ET (pre-market run)
 **Trading mode:** PAPER
 
 > Source of truth for all trade state. Updated by every agent run.
@@ -18,31 +18,45 @@
 ## Watchlist
 
 > Stocks in a valid RSI tier but score < 6. Re-scored each pre-market and daily-summary run.
-> Promote when tier ≠ NONE AND scorer returns ENTER (score ≥ 6).
+> Promote when tier != NONE AND scorer returns ENTER (score >= 6). While the gate is failed, score >= 6 is marked QUALIFIES (gate failed).
 
 | Ticker | Sector | Tier | Score | Max | Last Scored | Key Blockers | Notes |
 |--------|--------|------|-------|-----|-------------|--------------|-------|
-| CRWD | Technology | ADVANCE_GFS | 8/8 | 8 | 2026-09-21 | Chase (live +4.07% > 3% cap), P9 at live (~1.2% to res $250.30), daily bearish divergence | Scorer ENTER but BLOCKED; re-check after pullback (gap support $213–216) |
-| DDOG | Technology | BULLISH | 5/10 | 10 | 2026-09-21 | P9 (2.04% to res), P10 (red vol 1.08x) | Tech P2 now passes (XLK W-RSI 63.37); 1 pt short of ENTER |
-| TXN | Technology | BULLISH | 5/10 | 10 | 2026-09-21 | P9 (0.23% — at resistance), P10 (1.01x) | Wait for resistance break / pullback |
-| SCHW | Financials | BULLISH | 4/10 | 10 | 2026-09-21 | P2 (Fin W-RSI 54.54 < 60), P9 (1.01% to res) | Needs Financials sector recovery |
-| NVDA | Technology | BULLISH | 4/10 | 10 | 2026-09-21 | P7 (2.57% from support), P9 (1.27% to res) | Extended; wait for pullback to support |
-| CSCO | Technology | BULLISH | 4/10 | 10 | 2026-09-21 | P8 (0.98x), P9 (2.46%), P10 (1.22x) | At support (0.25%) but volume weak |
-| MA | Financials | BULLISH | 3/10 | 10 | 2026-09-21 | P2 (Fin W-RSI 54.54), P8 (green vol 0.95x), P9 (1.98% to res) | At support/gap zone (P7 pass); watch for sector recovery |
-| CAT | Industrials | BULLISH | 3/10 | 10 | 2026-09-21 | P2 (Ind W-RSI 43.0), P8, P9 (2.67% to res) | Industrials sector deeply below P2 threshold |
-| EQIX | Real_Estate | BULLISH | 3/10 | 10 | 2026-09-21 | P2 (RE W-RSI 41.84), P8, P9 (2.51% to res) | Data center play; RE sector weak |
+| MRK | Healthcare | BULLISH | 7/10 | 10 | 2026-12-21 | P2 (HC W-RSI 55.75), P8 (0.97x) | QUALIFIES (gate failed). Entry 136.12 stop 134.22 T1 147.53 R/R 6.0 sh 36 (scorer plan) |
+| WFC | Financials | BULLISH | 7/10 | 10 | 2026-12-21 | P2 (Fin W-RSI 48.05), P10 (1.19x) | QUALIFIES (gate failed). Entry 78.41 stop 77.81 (0.77% stop - very tight) T1 82.64 sh 63 |
+| ZS | Technology | ADVANCE_GFS | 5/8 | 8 | 2026-12-21 | P2 (Tech 47.61), P8 (0.71x) | Below threshold; ABCT1 too |
+| COST | Consumer_Staples | BULLISH | 6/10 | 10 | 2026-12-21 | P2 (CS W-RSI 55.55), P8 0.99x, P10 1.09x | QUALIFIES (gate failed). Entry 1040.70 stop 1009.48 T1 1103.14 R/R 2.0 sh 4 |
+| WMT | Consumer_Staples | BULLISH | 6/10 | 10 | 2026-12-21 | P2, P8 0.94x, P10 1.04x | QUALIFIES (gate failed). Entry 121.76 stop 118.11 T1 129.81 R/R 2.2 sh 41 |
+| DDOG | Technology | BULLISH | 6/10 | 10 | 2026-12-21 | P2 (Tech W-RSI 47.61), P7 (15.9% from support) | QUALIFIES (gate failed). Entry 203.17 stop 197.07 T1 251.98 (T1 far, scorer R/R 8.0 suspect) sh 24 |
+| AXON | Microcap | BULLISH | 4/10 | 10 | 2026-12-21 | P2 n/a, P9 4.69% |  |
+| IONQ | Microcap | BULLISH | 4/10 | 10 | 2026-12-21 | P2 n/a, P9 1.2% |  |
+| TJX | Consumer_Discretionary | BULLISH | 4/10 | 10 | 2026-12-21 | P2, P9 1.09% |  |
+| TXN | Technology | BULLISH | 3/10 | 10 | 2026-12-21 | P2, P8, P9 4.33% |  |
+| AMD | Technology | BULLISH | 3/10 | 10 | 2026-12-21 | P2, P8, P9 0.33% |  |
+| XLV | ETF | BULLISH | 3/10 | 10 | 2026-12-21 | P2 n/a, P8, P9 |  |
+| IGV | ETF | BULLISH | 3/10 | 10 | 2026-12-21 | P2 n/a, P8, P9 |  |
+| TEM | Microcap | BULLISH | 3/10 | 10 | 2026-12-21 | P2 n/a, P8, P9 |  |
+| UNP | Industrials | BULLISH | 3/10 | 10 | 2026-12-21 | P2 (Ind 46.8), P9, P10 |  |
+| EOG | Energy | BULLISH | 3/10 | 10 | 2026-12-21 | P2, P9 1.36%, P10 |  |
+| SPY | ETF | BULLISH | 3/10 | 10 | 2026-12-21 | P2 n/a, P8, P9 |  |
+| KO | Consumer_Staples | BULLISH | 2/10 | 10 | 2026-12-21 | P2, P8, P9 0.51%, P10 |  |
+| VEEV | Technology | BULLISH | 2/10 | 10 | 2026-12-21 | P2, P7, P9 0.61% |  |
+| PSX | Energy | BULLISH | 2/10 | 10 | 2026-12-21 | P2, P9, P10 |  |
+| MPC | Energy | BULLISH | 2/10 | 10 | 2026-12-21 | P2, P9, P10 |  |
+| DE | Industrials | BULLISH | 2/10 | 10 | 2026-12-21 | P2, P9 0.64%, P10 |  |
+| CVX | Energy | BULLISH | 2/10 | 10 | 2026-12-21 | P2, P9, P10 |  |
+| AXP | Financials | BULLISH | 2/10 | 10 | 2026-12-21 | P2, P9, P10 |  |
+| CRWD | Technology | BULLISH | 1/10 | 10 | 2026-12-21 | P2, P7, P9 0.54% | was ADVANCE_GFS 9/21; tier now BULLISH |
+| TSLA | Consumer_Discretionary | BULLISH | 1/10 | 10 | 2026-12-21 | P2, P7, P9 |  |
+| AAPL | Technology | BULLISH | 0/10 | 10 | 2026-12-21 | all but none pass |  |
 
-**Promoted to Active Trade List (2026-09-21):**
-| Ticker | Sector | Tier | Score | Promoted On | Notes |
-|--------|--------|------|-------|-------------|-------|
-| ASML | Technology | BULLISH | 8/10 | 2026-09-21 | PROMOTE — primary idea; P8/P10 failed (red vol 1.40x). See RESEARCH-LOG.md |
-| LLY | Healthcare | BULLISH | 6/10 | 2026-09-19 | Marginal (P9 fail, ~1% to res); enter only on pullback / breakout — see RESEARCH-LOG.md |
+_Dropped 2026-12-21 (tier decayed / filtered): ASML, LLY, SCHW, NVDA, CSCO, MA (ABCT1 only), CAT, EQIX (filtered)._
 
 ---
 
 ## Weekly Tracker
 
-Week of: 2026-09-21 (Monday)
+Week of: 2026-12-21 (Monday)
 Entries this week: 0 / 3
 Open positions: 0 / 5
 Sector loss tracker: (all clear)
