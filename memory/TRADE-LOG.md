@@ -1,4 +1,4 @@
-# Trade Log — Last Updated: 2026-09-21 12:20 ET (pre-market run)
+# Trade Log — Last Updated: 2026-12-24 07:40 ET (pre-market run)
 **Trading mode:** PAPER
 
 > Source of truth for all trade state. Updated by every agent run.
@@ -18,31 +18,133 @@
 ## Watchlist
 
 > Stocks in a valid RSI tier but score < 6. Re-scored each pre-market and daily-summary run.
-> Promote when tier ≠ NONE AND scorer returns ENTER (score ≥ 6).
+> Promote when tier != NONE AND scorer returns ENTER (score >= 6). While the gate is failed, score >= 6 is marked QUALIFIES (gate failed).
 
 | Ticker | Sector | Tier | Score | Max | Last Scored | Key Blockers | Notes |
 |--------|--------|------|-------|-----|-------------|--------------|-------|
-| CRWD | Technology | ADVANCE_GFS | 8/8 | 8 | 2026-09-21 | Chase (live +4.07% > 3% cap), P9 at live (~1.2% to res $250.30), daily bearish divergence | Scorer ENTER but BLOCKED; re-check after pullback (gap support $213–216) |
-| DDOG | Technology | BULLISH | 5/10 | 10 | 2026-09-21 | P9 (2.04% to res), P10 (red vol 1.08x) | Tech P2 now passes (XLK W-RSI 63.37); 1 pt short of ENTER |
-| TXN | Technology | BULLISH | 5/10 | 10 | 2026-09-21 | P9 (0.23% — at resistance), P10 (1.01x) | Wait for resistance break / pullback |
-| SCHW | Financials | BULLISH | 4/10 | 10 | 2026-09-21 | P2 (Fin W-RSI 54.54 < 60), P9 (1.01% to res) | Needs Financials sector recovery |
-| NVDA | Technology | BULLISH | 4/10 | 10 | 2026-09-21 | P7 (2.57% from support), P9 (1.27% to res) | Extended; wait for pullback to support |
-| CSCO | Technology | BULLISH | 4/10 | 10 | 2026-09-21 | P8 (0.98x), P9 (2.46%), P10 (1.22x) | At support (0.25%) but volume weak |
-| MA | Financials | BULLISH | 3/10 | 10 | 2026-09-21 | P2 (Fin W-RSI 54.54), P8 (green vol 0.95x), P9 (1.98% to res) | At support/gap zone (P7 pass); watch for sector recovery |
-| CAT | Industrials | BULLISH | 3/10 | 10 | 2026-09-21 | P2 (Ind W-RSI 43.0), P8, P9 (2.67% to res) | Industrials sector deeply below P2 threshold |
-| EQIX | Real_Estate | BULLISH | 3/10 | 10 | 2026-09-21 | P2 (RE W-RSI 41.84), P8, P9 (2.51% to res) | Data center play; RE sector weak |
+| AIZ | Financials | BULLISH | 8/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=50.08) | QUALIFIES (gate failed) |
+| COST | Consumer_Staples | BULLISH | 8/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=53.26) | QUALIFIES (gate failed) |
+| FTV | Industrials | BULLISH | 8/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=49.27) | QUALIFIES (gate failed) |
+| HIG | Financials | BULLISH | 8/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=50.08) | QUALIFIES (gate failed) |
+| HST | Real_Estate | BULLISH | 8/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=55.39) | QUALIFIES (gate failed) |
+| STT | Financials | BULLISH | 8/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=50.08) | QUALIFIES (gate failed) |
+| WMT | Consumer_Staples | BULLISH | 8/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=53.26) | QUALIFIES (gate failed) |
+| XYZ | Financials | BULLISH | 8/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=50.08) | QUALIFIES (gate failed) |
+| BNY | Financials | BULLISH | 7/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=50.08), P8 (last_7green_vol_vs_avg=0.91) | QUALIFIES (gate failed) |
+| FERG | Industrials | BULLISH | 7/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=49.27), P8 (last_7green_vol_vs_avg=0.96) | QUALIFIES (gate failed) |
+| MRK | Healthcare | BULLISH | 7/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=57.18), P8 (last_7green_vol_vs_avg=0.97) | QUALIFIES (gate failed) |
+| TPR | Consumer_Discretionary | BULLISH | 7/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=53.6), P10 (last_4red_vol_vs_avg=1.04) | QUALIFIES (gate failed) |
+| C | Financials | BULLISH | 6/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=50.08), P8 (last_7green_vol_vs_avg=0.95), P10 (last_4red_vol_vs_avg=1.0) | QUALIFIES (gate failed) |
+| EQT | Energy | BULLISH | 6/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=50.25), P8 (last_7green_vol_vs_avg=0.9), P10 (last_4red_vol_vs_avg=1.2) | QUALIFIES (gate failed) |
+| GILD | Healthcare | BULLISH | 6/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=57.18), P8 (last_7green_vol_vs_avg=0.91), P10 (last_4red_vol_vs_avg=1.21) | QUALIFIES (gate failed) |
+| HAS | Consumer_Discretionary | BULLISH | 6/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=53.6), P7 (dist_support=13.36% cip=False gap=False) | QUALIFIES (gate failed) |
+| PWR | Industrials | BULLISH | 6/10 | 10 | 2026-12-24 | P2 (sector_W-RSI=49.27), P8 (last_7green_vol_vs_avg=0.73), P10 (last_4red_vol_vs_avg=1.05) | QUALIFIES (gate failed) |
+| HWM | Industrials | BULLISH | 5/10 | 10 | 2026-12-24 | P2, P7, P10 |  |
+| JPM | Financials | BULLISH | 5/10 | 10 | 2026-12-24 | P2, P7, P10 |  |
+| LLY | Healthcare | BULLISH | 5/10 | 10 | 2026-12-24 | P2, P7, P8 |  |
+| ZS | Technology | ADVANCE_GFS | 5/8 | 8 | 2026-12-24 | P2, P8 |  |
+| ALL | Financials | BULLISH | 4/10 | 10 | 2026-12-24 | P2, P9 |  |
+| ALLE | Industrials | BULLISH | 4/10 | 10 | 2026-12-24 | P2, P9 |  |
+| APH | Technology | BULLISH | 4/10 | 10 | 2026-12-24 | P2, P9 |  |
+| ATO | Utilities | BULLISH | 4/10 | 10 | 2026-12-24 | P2, P9 |  |
+| AXON | Industrials | BULLISH | 4/10 | 10 | 2026-12-24 | P2, P9 |  |
+| INCY | Healthcare | BULLISH | 4/10 | 10 | 2026-12-24 | P2, P9 |  |
+| ITW | Industrials | BULLISH | 4/10 | 10 | 2026-12-24 | P2, P9 |  |
+| JNJ | Healthcare | BULLISH | 4/10 | 10 | 2026-12-24 | P2, P9 |  |
+| KEYS | Technology | BULLISH | 4/10 | 10 | 2026-12-24 | P2, P9 |  |
+| PGR | Financials | BULLISH | 4/10 | 10 | 2026-12-24 | P2, P9 |  |
+| SPG | Real_Estate | BULLISH | 4/10 | 10 | 2026-12-24 | P2, P9 |  |
+| TJX | Consumer_Discretionary | BULLISH | 4/10 | 10 | 2026-12-24 | P2, P9 |  |
+| AAPL | Technology | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| AMD | Technology | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| BEN | Financials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| DLR | Real_Estate | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| DVA | Healthcare | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| DXCM | Healthcare | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| EVRG | Utilities | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P9, P10 |  |
+| FAST | Industrials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| GNRC | Industrials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| HLT | Consumer_Discretionary | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P9, P10 |  |
+| IEX | Industrials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| IVZ | Financials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P9, P10 |  |
+| JCI | Industrials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| KIM | Real_Estate | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| L | Financials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P9, P10 |  |
+| LNT | Utilities | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P9, P10 |  |
+| MAR | Consumer_Discretionary | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P9, P10 |  |
+| MCO | Financials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P9, P10 |  |
+| NTAP | Technology | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| REG | Real_Estate | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| RJF | Financials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P9, P10 |  |
+| SCHW | Financials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| SJM | Consumer_Staples | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| SNA | Industrials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P9, P10 |  |
+| TEM | Microcap | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| TRV | Financials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P9, P10 |  |
+| UNP | Industrials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P9, P10 |  |
+| WFC | Financials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P9, P10 |  |
+| WRB | Financials | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P9, P10 |  |
+| XLV | ETF | BULLISH | 3/10 | 10 | 2026-12-24 | P2, P8, P9 |  |
+| AEE | Utilities | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| AMP | Financials | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| APO | Financials | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| AXP | Financials | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| BIIB | Healthcare | ADVANCE_GFS | 2/8 | 8 | 2026-12-24 | P2, P9 |  |
+| BR | Industrials | ADVANCE_GFS | 2/8 | 8 | 2026-12-24 | P2, P9 |  |
+| CB | Financials | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| CINF | Financials | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| CSX | Industrials | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| CVX | Energy | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| DDOG | Technology | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P7, P9 |  |
+| DE | Industrials | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| EG | Financials | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| EOG | Energy | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| GDDY | Technology | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P7, P9 |  |
+| GEN | Technology | ADVANCE_GFS | 2/8 | 8 | 2026-12-24 | P2, P9 |  |
+| GRMN | Consumer_Discretionary | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| IDXX | Healthcare | ADVANCE_GFS | 2/8 | 8 | 2026-12-24 | P2, P9 |  |
+| IONQ | Microcap | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P7, P9 |  |
+| KO | Consumer_Staples | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| MNST | Consumer_Staples | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P7, P9 |  |
+| NDAQ | Financials | ADVANCE_GFS | 2/8 | 8 | 2026-12-24 | P2, P9 |  |
+| PCAR | Industrials | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| PG | Consumer_Staples | ADVANCE_GFS | 2/8 | 8 | 2026-12-24 | P2, P9 |  |
+| PNW | Utilities | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| PSX | Energy | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| ULTA | Consumer_Discretionary | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| VEEV | Healthcare | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P7, P9 |  |
+| WAB | Industrials | BULLISH | 2/10 | 10 | 2026-12-24 | P2, P8, P9, P10 |  |
+| BE | Industrials | BULLISH | 1/10 | 10 | 2026-12-24 | P2, P7, P8, P9 |  |
+| BRK.B | Financials | ADVANCE_GFS | 1/8 | 8 | 2026-12-24 | P2, P9, P10 |  |
+| CAH | Healthcare | ADVANCE_GFS | 1/8 | 8 | 2026-12-24 | P2, P8, P9 |  |
+| CL | Consumer_Staples | BULLISH | 1/10 | 10 | 2026-12-24 | P2, P7, P9, P10 |  |
+| CRWD | Technology | BULLISH | 1/10 | 10 | 2026-12-24 | P2, P7, P8, P9 |  |
+| DGX | Healthcare | ADVANCE_GFS | 1/8 | 8 | 2026-12-24 | P2, P8, P9 |  |
+| GPN | Financials | BULLISH | 1/10 | 10 | 2026-12-24 | P2, P7, P8, P9 |  |
+| IQV | Healthcare | ADVANCE_GFS | 1/8 | 8 | 2026-12-24 | P2, P8, P9 |  |
+| MCK | Healthcare | ADVANCE_GFS | 1/8 | 8 | 2026-12-24 | P2, P8, P9 |  |
+| NI | Utilities | BULLISH | 1/10 | 10 | 2026-12-24 | P2, P7, P8, P9 |  |
+| OKTA | Technology | ADVANCE_GFS | 1/8 | 8 | 2026-12-24 | P2, P8, P9 |  |
+| PTC | Technology | ADVANCE_GFS | 1/8 | 8 | 2026-12-24 | P2, P8, P9 |  |
+| TSLA | Consumer_Discretionary | BULLISH | 1/10 | 10 | 2026-12-24 | P2, P7, P8, P9 |  |
+| TXN | Technology | BULLISH | 1/10 | 10 | 2026-12-24 | P2, P7, P8, P9 |  |
+| VRSN | Technology | ADVANCE_GFS | 1/8 | 8 | 2026-12-24 | P2, P8, P9 |  |
+| WST | Healthcare | BULLISH | 1/10 | 10 | 2026-12-24 | P2, P7, P8, P9 |  |
+| DRI | Consumer_Discretionary | ADVANCE_GFS | 0/8 | 8 | 2026-12-24 | P2, P8, P9, P10 |  |
+| HUM | Healthcare | BULLISH | 0/10 | 10 | 2026-12-24 | P2, P7, P8, P9, P10 |  |
+| LYV | Communication_Services | ADVANCE_GFS | 0/8 | 8 | 2026-12-24 | P2, P8, P9, P10 |  |
+| MA | Financials | ADVANCE_GFS | 0/8 | 8 | 2026-12-24 | P2, P8, P9, P10 |  |
+| MET | Financials | BULLISH | 0/10 | 10 | 2026-12-24 | P2, P7, P8, P9, P10 |  |
+| MPC | Energy | BULLISH | 0/10 | 10 | 2026-12-24 | P2, P7, P8, P9, P10 |  |
+| V | Financials | ADVANCE_GFS | 0/8 | 8 | 2026-12-24 | P2, P8, P9, P10 |  |
 
-**Promoted to Active Trade List (2026-09-21):**
-| Ticker | Sector | Tier | Score | Promoted On | Notes |
-|--------|--------|------|-------|-------------|-------|
-| ASML | Technology | BULLISH | 8/10 | 2026-09-21 | PROMOTE — primary idea; P8/P10 failed (red vol 1.40x). See RESEARCH-LOG.md |
-| LLY | Healthcare | BULLISH | 6/10 | 2026-09-19 | Marginal (P9 fail, ~1% to res); enter only on pullback / breakout — see RESEARCH-LOG.md |
+_Dropped 2026-12-24 (tier decayed or filtered): CHTR, CNP, DIS, DPZ, EMR, FFIV, HPE, IBM, JBL, MMM, MO, NSC, PSA, RL, UAE, URI, WM, XEL._
 
 ---
 
 ## Weekly Tracker
 
-Week of: 2026-09-21 (Monday)
+Week of: 2026-12-21 (Monday)
 Entries this week: 0 / 3
 Open positions: 0 / 5
 Sector loss tracker: (all clear)
