@@ -1,4 +1,4 @@
-# Trade Log — Last Updated: 2026-09-21 12:20 ET (pre-market run)
+# Trade Log — Last Updated: 2026-12-25 07:35 ET (pre-market run)
 **Trading mode:** PAPER
 
 > Source of truth for all trade state. Updated by every agent run.
@@ -17,26 +17,41 @@
 
 ## Watchlist
 
-> Stocks in a valid RSI tier but score < 6. Re-scored each pre-market and daily-summary run.
+> Stocks in a valid RSI tier. Re-scored each pre-market and daily-summary run.
 > Promote when tier ≠ NONE AND scorer returns ENTER (score ≥ 6).
+> Listed: score ≥ 4, plus previously tracked names still in a tier. Full scored list: RESEARCH-LOG.md.
 
 | Ticker | Sector | Tier | Score | Max | Last Scored | Key Blockers | Notes |
 |--------|--------|------|-------|-----|-------------|--------------|-------|
-| CRWD | Technology | ADVANCE_GFS | 8/8 | 8 | 2026-09-21 | Chase (live +4.07% > 3% cap), P9 at live (~1.2% to res $250.30), daily bearish divergence | Scorer ENTER but BLOCKED; re-check after pullback (gap support $213–216) |
-| DDOG | Technology | BULLISH | 5/10 | 10 | 2026-09-21 | P9 (2.04% to res), P10 (red vol 1.08x) | Tech P2 now passes (XLK W-RSI 63.37); 1 pt short of ENTER |
-| TXN | Technology | BULLISH | 5/10 | 10 | 2026-09-21 | P9 (0.23% — at resistance), P10 (1.01x) | Wait for resistance break / pullback |
-| SCHW | Financials | BULLISH | 4/10 | 10 | 2026-09-21 | P2 (Fin W-RSI 54.54 < 60), P9 (1.01% to res) | Needs Financials sector recovery |
-| NVDA | Technology | BULLISH | 4/10 | 10 | 2026-09-21 | P7 (2.57% from support), P9 (1.27% to res) | Extended; wait for pullback to support |
-| CSCO | Technology | BULLISH | 4/10 | 10 | 2026-09-21 | P8 (0.98x), P9 (2.46%), P10 (1.22x) | At support (0.25%) but volume weak |
-| MA | Financials | BULLISH | 3/10 | 10 | 2026-09-21 | P2 (Fin W-RSI 54.54), P8 (green vol 0.95x), P9 (1.98% to res) | At support/gap zone (P7 pass); watch for sector recovery |
-| CAT | Industrials | BULLISH | 3/10 | 10 | 2026-09-21 | P2 (Ind W-RSI 43.0), P8, P9 (2.67% to res) | Industrials sector deeply below P2 threshold |
-| EQIX | Real_Estate | BULLISH | 3/10 | 10 | 2026-09-21 | P2 (RE W-RSI 41.84), P8, P9 (2.51% to res) | Data center play; RE sector weak |
-
-**Promoted to Active Trade List (2026-09-21):**
-| Ticker | Sector | Tier | Score | Promoted On | Notes |
-|--------|--------|------|-------|-------------|-------|
-| ASML | Technology | BULLISH | 8/10 | 2026-09-21 | PROMOTE — primary idea; P8/P10 failed (red vol 1.40x). See RESEARCH-LOG.md |
-| LLY | Healthcare | BULLISH | 6/10 | 2026-09-19 | Marginal (P9 fail, ~1% to res); enter only on pullback / breakout — see RESEARCH-LOG.md |
+| HST | Real_Estate | BULLISH | 8/10 | 10 | 2026-12-25 | P2 | PROMOTE (market closed; revalidate 12-28) |
+| STT | Financials | BULLISH | 8/10 | 10 | 2026-12-25 | P2 | PROMOTE (market closed; revalidate 12-28) |
+| AIZ | Financials | BULLISH | 7/10 | 10 | 2026-12-25 | P2, P8 | PROMOTE (market closed; revalidate 12-28) |
+| MRK | Healthcare | BULLISH | 7/10 | 10 | 2026-12-25 | P2, P8 | PROMOTE (market closed; revalidate 12-28) |
+| BNY | Financials | BULLISH | 7/10 | 10 | 2026-12-25 | P2, P8 | PROMOTE (market closed; revalidate 12-28) |
+| HAS | Consumer_Discretionary | BULLISH | 6/10 | 10 | 2026-12-25 | P2, P7 | PROMOTE (market closed; revalidate 12-28) |
+| INVH | Real_Estate | BULLISH | 6/10 | 10 | 2026-12-25 | P2, P8, P10 | PROMOTE (market closed; revalidate 12-28) |
+| PFG | Financials | BULLISH | 6/10 | 10 | 2026-12-25 | P2, P8, P10 | PROMOTE (market closed; revalidate 12-28) |
+| JPM | Financials | BULLISH | 6/10 | 10 | 2026-12-25 | P2, P8, P10 | PROMOTE (market closed; revalidate 12-28) |
+| C | Financials | BULLISH | 6/10 | 10 | 2026-12-25 | P2, P8, P10 | PROMOTE (market closed; revalidate 12-28) |
+| ZS | Technology | ADVANCE_GFS | 5/8 | 8 | 2026-12-25 | P2, P8 |  |
+| WST | Healthcare | BULLISH | 5/10 | 10 | 2026-12-25 | P2, P7, P8 |  |
+| COST | Consumer_Staples | BULLISH | 4/10 | 10 | 2026-12-25 | P2, P9 |  |
+| FTV | Industrials | BULLISH | 4/10 | 10 | 2026-12-25 | P2, P9 |  |
+| VEEV | Healthcare | BULLISH | 4/10 | 10 | 2026-12-25 | P2, P9 |  |
+| SPG | Real_Estate | BULLISH | 4/10 | 10 | 2026-12-25 | P2, P9 |  |
+| TGT | Consumer_Staples | BULLISH | 4/10 | 10 | 2026-12-25 | P2, P9 |  |
+| JBL | Technology | BULLISH | 4/10 | 10 | 2026-12-25 | P2, P9 |  |
+| APH | Technology | BULLISH | 4/10 | 10 | 2026-12-25 | P2, P9 |  |
+| INCY | Healthcare | BULLISH | 4/10 | 10 | 2026-12-25 | P2, P9 |  |
+| JNJ | Healthcare | BULLISH | 4/10 | 10 | 2026-12-25 | P2, P9 |  |
+| XYZ | Financials | BULLISH | 4/10 | 10 | 2026-12-25 | P2, P9 |  |
+| TJX | Consumer_Discretionary | BULLISH | 4/10 | 10 | 2026-12-25 | P2, P9 |  |
+| IONQ | Technology | BULLISH | 4/10 | 10 | 2026-12-25 | P2, P9 |  |
+| TEAM | Technology | BULLISH | 4/10 | 10 | 2026-12-25 | P2, P9 |  |
+| CRWD | Technology | BULLISH | 3/10 | 10 | 2026-12-25 | P2, P8, P9 |  |
+| LLY | Healthcare | BULLISH | 2/10 | 10 | 2026-12-25 | P2, P8, P9, P10 |  |
+| TXN | Technology | BULLISH | 1/10 | 10 | 2026-12-25 | P2, P7, P8, P9 |  |
+| DDOG | Technology | BULLISH | 1/10 | 10 | 2026-12-25 | P2, P7, P8, P9 |  |
 
 ---
 

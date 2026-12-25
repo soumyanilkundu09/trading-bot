@@ -1,137 +1,242 @@
-# Research Log — Last Run: 2026-09-21 12:20 ET (pre-market routine, run late — market already open)
-*(Manual run at 12:15 ET Monday. Scanner RSI/support/resistance data = Friday 2026-09-18 close. Live prices from Alpaca at run time. The 09:45 market-open routine did not place any trades today.)*
+# Research Log — Last Run: 2026-12-25 07:35 ET (pre-market)
 
-> This file is **overwritten on every pre-market run**. Git history is the archive.
-> Market-open routine validates the "Last Run" date matches today before proceeding.
-
----
+**US market CLOSED today (Christmas). Next session: Mon 2026-12-28. No orders today.**
+Data = Thu 2026-12-24 close (shortened session). Market-open must not use this log on Monday; Monday's pre-market run replaces it.
 
 ## Account Snapshot
-- Equity: $100,000.00 (paper, PA3FLRNK3PUG, ACTIVE)
-- Cash: $100,000.00 | Buying power: $400,000.00
-- Open P&L: $0.00 (no open positions)
-- Weekly entries: 0 / 3 | Open positions: 0 / 5
+- Equity: $100,000.00 (paper, ACTIVE) | Cash: $100,000.00 | Buying power: $400,000.00
+- Open P&L: $0.00 | Open positions: 0 / 5
 
----
+## Global Gate
+| Indicator | Value | Rule | Status |
+|---|---|---|---|
+| SPX Monthly RSI | 67.51 | > 60 | pass |
+| SPX Weekly RSI | 50.68 | > 50 | pass (0.68 margin) |
+| VIX | 14.82 | < 25 | pass |
+| DXY 20d change | +1.97% | < 3% | pass |
+| 10Y yield | 5.028% (+0.09 / 20d) | commentary | above 5% |
 
-## Global Gate (P1) — POSITIVE ✓ (with macro caution)
-
-| Indicator | Value | Status |
-|-----------|-------|--------|
-| SPX Monthly RSI | 74.24 | ✓ > 60 |
-| SPX Weekly RSI | 63.95 | ✓ > 60 (up from 60.87 on Fri) |
-| VIX | 14.87 | ✓ < 18 |
-| DXY 20d change | +1.42% | ✓ < 3% |
-| 10Y Yield | 4.967% (+26bp / 20d) | ⚠ Elevated and rising; near 5% |
-| SPX Price | $7,746.96 | Up ~1.3% vs Fri log ($7,650.50) |
-
-**Verdict: POSITIVE. Proceed with scan.** All hard thresholds pass. Soft warning: 10Y yield has risen 26bp in 20 days and sits just under 5%, and the Fed hiked (see Event Risk). Only one soft bearish signal, so the "any 2 bearish" rule is not triggered.
-
----
+**Verdict: PASSED** (thin margin on weekly RSI). S&P 500 close 7,430.93.
 
 ## Event Risk
-- **Fed:** FOMC raised the funds rate 25bp to 3.75–4.00% on 2026-09-16 ([CNBC](https://www.cnbc.com/2026/09/16/fed-rate-decision-september-2026.html)). Next FOMC is Oct 27–28 — **no Fed event within 3 days**. Note: this is a tightening cycle, a headwind for growth/long-duration names; the Friday log did not mention the hike.
-- **Earnings (Part 7 disqualifier: within 5 trading days):** none for the ENTER names — ASML Oct 14, LLY Oct 29, CRWD Dec 1 (est.).
-- 10Y yield at 4.967%. If it closes above 5% and holds, re-evaluate the gate at the next run.
-
----
+- FOMC raised rates 25bp to 4.00-4.25% on 2026-12-09 and signalled further hikes. No Fed meeting within 3 days.
+- Holiday week: thin volume, which affects P8 and P10 readings.
 
 ## Risk Factors
-- **Scan universe degraded:** Wikipedia S&P 500 fetch failed (HTTP 403), so the scanner fell back to `config/universe.json` only — **137 tickers scanned, not ~503**. Names outside universe.json (rest of the S&P 500) were not scanned today. Consider fixing the constituent source (e.g. a cached CSV or different endpoint).
-- **Stale scan vs live market:** scanner prices are Friday closes (e.g. LLY 1152.46). The market rallied today (SPX ~+1.3%), so live entries are above scan prices. Chase check (max +3%) applied below.
-- **Tech sector recovered:** XLK weekly RSI 63.37 (was 56.98 Friday) → Technology now passes P2. This is why CRWD/ASML/DDOG/TXN scores jumped vs Friday.
-- Macro: Fed hiking + 10Y near 5%.
-- No held positions → no -7% stop-outs to flag.
+- No sector ETF has weekly RSI > 60, so **P2 fails for every stock** (max attainable 8/10, or 6/8 for Advance GFS).
+- 10Y above 5% with the Fed tightening.
+- INVH (ex-div 12-29) and HST (ex-div 12-31): the price drop on ex-date can trip a tight stop.
+- No held positions.
 
----
+## Data Notes
+- yfinance was not installed at run start; the first macro read returned nothing (gate showed a false FAILED). Installed from requirements.txt and re-run.
+- The scanner's Wikipedia S&P 500 fetch gets HTTP 403 with its default user agent. This run used an out-of-repo wrapper with a generic user agent: 521 tickers, 0 errors. **The repo code is not fixed.**
+- Alpaca returned HTTP 429 on many requests; those tickers used the yfinance fallback.
 
-## Scanner Output — 137 tickers scanned, 0 errors, gate passed
+## Scanner Output — 521 scanned, 0 errors, 49 filtered
 
-### Sector ETF Snapshot (P2 context — Weekly RSI)
+### Sector ETFs
+| ETF | Weekly RSI | Monthly RSI |
+|---|---|---|
+| XLK | 47.19 | 60.92 |
+| XLF | 51.81 | 71.33 |
+| XLV | 58.57 | 69.87 |
+| XLE | 51.12 | 65.87 |
+| XLY | 54.43 | 71.8 |
+| XLP | 55.15 | 64.65 |
+| XLI | 50.28 | 68.41 |
+| XLB | 46.69 | 55.36 |
+| XLU | 51.75 | 59.25 |
+| XLRE | 57.63 | 64.66 |
+| XLC | 59.63 | 66.67 |
 
-| Sector ETF | Weekly RSI | Monthly RSI | P2 (>60) |
-|------------|-----------|-------------|----------|
-| Energy (XLE) | 63.91 | 66.01 | ✓ PASS (no universe hits) |
-| Technology (XLK) | 63.37 | 73.41 | ✓ PASS (new vs Fri) |
-| Healthcare (XLV) | 60.77 | 70.92 | ✓ PASS |
-| Financials (XLF) | 54.54 | 67.66 | ✗ |
-| Communication Svcs (XLC) | 47.53 | 58.87 | ✗ |
-| Materials (XLB) | 45.57 | 59.64 | ✗ |
-| Consumer Staples (XLP) | 44.75 | 63.76 | ✗ |
-| Industrials (XLI) | 43.00 | 62.85 | ✗ |
-| Consumer Disc. (XLY) | 42.48 | 49.44 | ✗ |
-| Real Estate (XLRE) | 41.84 | 61.77 | ✗ |
-| Utilities (XLU) | 35.37 | 55.57 | ✗ |
+### GFS (0)
+None.
 
-### Extremely Bullish Pullback — 0 candidates
+### ADVANCE GFS (22)
+| Ticker | Sector | M-RSI | W-RSI | D-RSI | BRS | Price | Score | Failed | Decision |
+|---|---|---|---|---|---|---|---|---|---|
+| ZS | Technology | 70.16 | 63.42 | 63.95 | yes | 289.69 | 5/8 | P2, P8 | WATCH |
+| BR | Industrials | 63.19 | 60.83 | 63.54 |  | 198.25 | 2/8 | P2, P9 | WATCH |
+| CVNA | Consumer_Discretionary | 60.56 | 60.1 | 63.39 |  | 80.67 | 2/8 | P2, P9 | WATCH |
+| PG | Consumer_Staples | 72.34 | 75.23 | 62.94 |  | 176.37 | 1/8 | P2, P8, P9 | WATCH |
+| DGX | Healthcare | 78.17 | 70.85 | 61.13 |  | 271.57 | 1/8 | P2, P8, P9 | WATCH |
+| BRK.B | Financials | 76.29 | 66.91 | 64.36 | yes | 588.2 | 1/8 | P2, P9, P10 | WATCH |
+| TMO | Healthcare | 65.64 | 66.39 | 61.39 |  | 727.71 | 1/8 | P2, P8, P9 | WATCH |
+| CRL | Healthcare | 81.42 | 65.05 | 61.47 |  | 360.51 | 1/8 | P2, P8, P9 | WATCH |
+| CTAS | Industrials | 70.81 | 64.54 | 59.05 |  | 228.26 | 1/8 | P2, P8, P9 | WATCH |
+| CAH | Healthcare | 77.85 | 64.53 | 64.57 |  | 278.79 | 1/8 | P2, P8, P9 | WATCH |
+| GEN | Technology | 60.91 | 64.07 | 63.06 |  | 32.82 | 1/8 | P2, P8, P9 | WATCH |
+| WTW | Financials | 64.42 | 62.74 | 60.52 |  | 355.55 | 1/8 | P2, P8, P9 | WATCH |
+| TSN | Consumer_Staples | 60.31 | 62.69 | 60.07 |  | 63.68 | 1/8 | P2, P9, P10 | WATCH |
+| OKTA | Technology | 79.74 | 61.91 | 60.81 | yes | 230.47 | 1/8 | P2, P8, P9 | WATCH |
+| LH | Healthcare | 70.7 | 74.19 | 59.54 |  | 381.27 | 0/8 | P2, P8, P9, P10 | WATCH |
+| MCK | Healthcare | 72.01 | 71.41 | 61.08 |  | 1092.86 | 0/8 | P2, P8, P9, P10 | WATCH |
+| MRSH | Financials | 60.1 | 65.69 | 60.44 |  | 214.29 | 0/8 | P2, P8, P9, P10 | WATCH |
+| DRI | Consumer_Discretionary | 74.17 | 64.42 | 60.85 |  | 244.85 | 0/8 | P2, P8, P9, P10 | WATCH |
+| ICE | Financials | 61.38 | 64.34 | 61.43 |  | 181.78 | 0/8 | P2, P8, P9, P10 | WATCH |
+| CPAY | Financials | 70.41 | 64.15 | 60.43 |  | 470.85 | 0/8 | P2, P8, P9, P10 | WATCH |
+| CME | Financials | 65.04 | 63.71 | 61.08 |  | 322.16 | 0/8 | P2, P8, P9, P10 | WATCH |
+| COR | Healthcare | 68.33 | 62.34 | 60.86 |  | 363.3 | 0/8 | P2, P8, P9, P10 | WATCH |
 
-### Extremely Bullish Momentum — 2 scanned
+### BULLISH (76)
+| Ticker | Sector | M-RSI | W-RSI | D-RSI | BRS | Price | Score | Failed | Decision |
+|---|---|---|---|---|---|---|---|---|---|
+| HST | Real_Estate | 65.0 | 53.2 | 40.17 | yes | 23.99 | 8/10 | P2 | CANDIDATE (Mon) |
+| STT | Financials | 62.47 | 44.8 | 48.25 | yes | 158.82 | 8/10 | P2 | CANDIDATE (Mon) |
+| AIZ | Financials | 76.96 | 59.39 | 49.06 | yes | 305.38 | 7/10 | P2, P8 | CANDIDATE (Mon) |
+| MRK | Healthcare | 64.49 | 51.08 | 47.92 | yes | 138.86 | 7/10 | P2, P8 | CANDIDATE (Mon) |
+| BNY | Financials | 71.83 | 46.9 | 48.36 | yes | 142.03 | 7/10 | P2, P8 | CANDIDATE (Mon) |
+| HAS | Consumer_Discretionary | 63.87 | 55.19 | 40.14 | yes | 107.53 | 6/10 | P2, P7 | CANDIDATE (Mon) |
+| INVH | Real_Estate | 62.47 | 53.4 | 65.38 | yes | 28.28 | 6/10 | P2, P8, P10 | CANDIDATE (Mon) |
+| PFG | Financials | 61.34 | 44.0 | 44.9 | yes | 99.53 | 6/10 | P2, P8, P10 | CANDIDATE (Mon) |
+| JPM | Financials | 66.17 | 42.99 | 48.68 | yes | 311.52 | 6/10 | P2, P8, P10 | CANDIDATE (Mon) |
+| C | Financials | 62.48 | 41.22 | 47.67 | yes | 112.27 | 6/10 | P2, P8, P10 | CANDIDATE (Mon) |
+| WST | Healthcare | 64.32 | 57.49 | 54.69 | yes | 383.56 | 5/10 | P2, P7, P8 | WATCH |
+| COST | Consumer_Staples | 71.04 | 58.3 | 49.5 | yes | 1052.13 | 4/10 | P2, P9 | WATCH |
+| FTV | Industrials | 63.06 | 57.05 | 51.44 | yes | 65.05 | 4/10 | P2, P9 | WATCH |
+| VEEV | Healthcare | 62.65 | 55.12 | 49.57 | yes | 274.5 | 4/10 | P2, P9 | WATCH |
+| SPG | Real_Estate | 67.6 | 54.52 | 47.16 | yes | 223.38 | 4/10 | P2, P9 | WATCH |
+| TGT | Consumer_Staples | 63.02 | 53.98 | 41.03 | yes | 157.95 | 4/10 | P2, P9 | WATCH |
+| JBL | Technology | 63.05 | 53.2 | 63.87 | yes | 300.92 | 4/10 | P2, P9 | WATCH |
+| APH | Technology | 67.9 | 51.11 | 52.55 | yes | 78.44 | 4/10 | P2, P9 | WATCH |
+| INCY | Healthcare | 62.86 | 48.99 | 44.77 |  | 114.94 | 4/10 | P2, P9 | WATCH |
+| JNJ | Healthcare | 63.09 | 48.69 | 42.48 | yes | 257.65 | 4/10 | P2, P9 | WATCH |
+| XYZ | Financials | 69.18 | 47.86 | 45.75 | yes | 74.37 | 4/10 | P2, P9 | WATCH |
+| TJX | Consumer_Discretionary | 64.94 | 47.51 | 52.45 | yes | 139.48 | 4/10 | P2, P9 | WATCH |
+| IONQ | Technology | 62.18 | 45.82 | 50.55 | yes | 31.06 | 4/10 | P2, P9 | WATCH |
+| TEAM | Technology | 62.5 | 44.06 | 39.73 |  | 128.75 | 4/10 | P2, P9 | WATCH |
+| CRWD | Technology | 77.68 | 58.12 | 58.74 | yes | 259.54 | 3/10 | P2, P8, P9 | WATCH |
+| NTAP | Technology | 66.99 | 57.78 | 65.35 | yes | 206.18 | 3/10 | P2, P8, P9 | WATCH |
+| HLT | Consumer_Discretionary | 73.63 | 57.61 | 47.14 | yes | 357.28 | 3/10 | P2, P9, P10 | WATCH |
+| CL | Consumer_Staples | 60.92 | 56.8 | 49.45 | yes | 96.34 | 3/10 | P2, P9, P10 | WATCH |
+| FAST | Industrials | 72.56 | 56.34 | 50.46 | yes | 52.43 | 3/10 | P2, P8, P9 | WATCH |
+| WMT | Consumer_Staples | 70.05 | 56.12 | 52.39 | yes | 124.69 | 3/10 | P2, P8, P9 | WATCH |
+| EVRG | Utilities | 64.58 | 53.71 | 52.26 | yes | 84.62 | 3/10 | P2, P9, P10 | WATCH |
+| BLK | Financials | 60.37 | 53.17 | 54.52 | yes | 1142.15 | 3/10 | P2, P9, P10 | WATCH |
+| TEM | Healthcare | 63.38 | 52.05 | 54.35 | yes | 66.64 | 3/10 | P2, P8, P9 | WATCH |
+| UNP | Industrials | 64.74 | 51.91 | 50.52 | yes | 290.04 | 3/10 | P2, P9, P10 | WATCH |
+| JCI | Industrials | 61.15 | 51.02 | 54.39 | yes | 142.37 | 3/10 | P2, P8, P9 | WATCH |
+| TRMB | Technology | 61.02 | 50.71 | 61.26 | yes | 58.29 | 3/10 | P2, P9, P10 | WATCH |
+| AMD | Technology | 60.16 | 50.64 | 52.07 | yes | 481.58 | 3/10 | P2, P8, P9 | WATCH |
+| BE | Industrials | 62.0 | 50.22 | 55.43 | yes | 212.48 | 3/10 | P2, P8, P9 | WATCH |
+| NI | Utilities | 62.56 | 49.99 | 50.97 | yes | 43.64 | 3/10 | P2, P8, P9 | WATCH |
+| ATO | Utilities | 63.44 | 47.18 | 48.62 | yes | 167.05 | 3/10 | P2, P8, P9 | WATCH |
+| AFL | Financials | 63.2 | 46.33 | 41.33 | yes | 116.36 | 3/10 | P2, P9, P10 | WATCH |
+| WFC | Financials | 67.93 | 46.07 | 52.43 | yes | 79.86 | 3/10 | P2, P9, P10 | WATCH |
+| HIG | Financials | 62.52 | 45.43 | 47.07 | yes | 129.3 | 3/10 | P2, P8, P9 | WATCH |
+| TWLO | Technology | 60.05 | 43.48 | 42.86 | yes | 176.15 | 3/10 | P2, P9, P10 | WATCH |
+| DVA | Healthcare | 61.79 | 42.4 | 51.02 | yes | 165.07 | 3/10 | P2, P8, P9 | WATCH |
+| KO | Consumer_Staples | 67.49 | 59.1 | 48.08 | yes | 94.14 | 2/10 | P2, P8, P9, P10 | WATCH |
+| XLV | Healthcare | 69.87 | 58.57 | 52.66 | yes | 181.48 | 2/10 | P2, P8, P9, P10 | WATCH |
+| EG | Financials | 64.77 | 57.22 | 50.51 | yes | 403.25 | 2/10 | P2, P8, P9, P10 | WATCH |
+| LLY | Healthcare | 63.61 | 57.16 | 48.03 | yes | 1349.45 | 2/10 | P2, P8, P9, P10 | WATCH |
+| TRV | Financials | 73.05 | 57.05 | 47.31 | yes | 385.98 | 2/10 | P2, P8, P9, P10 | WATCH |
+| CB | Financials | 65.06 | 55.58 | 49.45 | yes | 362.73 | 2/10 | P2, P8, P9, P10 | WATCH |
+| SBUX | Consumer_Discretionary | 60.77 | 55.4 | 53.53 | yes | 106.66 | 2/10 | P2, P8, P9, P10 | WATCH |
+| PSX | Energy | 74.33 | 54.98 | 55.19 | yes | 252.97 | 2/10 | P2, P8, P9, P10 | WATCH |
+| WAB | Industrials | 75.62 | 54.39 | 53.61 | yes | 290.98 | 2/10 | P2, P8, P9, P10 | WATCH |
+| PWR | Industrials | 63.32 | 54.2 | 59.04 | yes | 667.85 | 2/10 | P2, P8, P9, P10 | WATCH |
+| CINF | Financials | 69.06 | 53.48 | 48.42 | yes | 180.43 | 2/10 | P2, P8, P9, P10 | WATCH |
+| CSX | Industrials | 71.51 | 52.12 | 50.74 | yes | 49.53 | 2/10 | P2, P8, P9, P10 | WATCH |
+| EOG | Energy | 64.6 | 51.7 | 52.83 | yes | 147.79 | 2/10 | P2, P8, P9, P10 | WATCH |
+| AEE | Utilities | 64.69 | 51.43 | 51.33 | yes | 109.69 | 2/10 | P2, P8, P9, P10 | WATCH |
+| DE | Industrials | 70.64 | 51.15 | 50.88 | yes | 641.26 | 2/10 | P2, P8, P9, P10 | WATCH |
+| ETR | Utilities | 61.63 | 51.09 | 54.54 | yes | 106.73 | 2/10 | P2, P8, P9, P10 | WATCH |
+| MET | Financials | 62.3 | 48.56 | 44.46 | yes | 92.18 | 2/10 | P2, P8, P9, P10 | WATCH |
+| PNW | Utilities | 62.72 | 48.15 | 45.25 | yes | 99.65 | 2/10 | P2, P8, P9, P10 | WATCH |
+| APO | Financials | 63.85 | 47.2 | 51.68 | yes | 116.67 | 2/10 | P2, P8, P9, P10 | WATCH |
+| AMP | Financials | 62.12 | 46.11 | 50.15 | yes | 484.24 | 2/10 | P2, P8, P9, P10 | WATCH |
+| PCAR | Industrials | 60.79 | 44.89 | 52.55 | yes | 107.47 | 2/10 | P2, P8, P9, P10 | WATCH |
+| AXP | Financials | 62.81 | 44.09 | 50.37 | yes | 306.5 | 2/10 | P2, P8, P9, P10 | WATCH |
+| MAR | Consumer_Discretionary | 75.0 | 58.05 | 44.23 | yes | 403.3 | 1/10 | P2, P7, P9, P10 | WATCH |
+| HWM | Industrials | 62.3 | 56.13 | 65.99 | yes | 249.84 | 1/10 | P2, P7, P9, P10 | WATCH |
+| SJM | Consumer_Staples | 63.89 | 56.08 | 52.12 | yes | 129.88 | 1/10 | P2, P7, P8, P9 | WATCH |
+| TXN | Technology | 61.22 | 54.39 | 53.78 | yes | 293.62 | 1/10 | P2, P7, P8, P9 | WATCH |
+| TSLA | Consumer_Discretionary | 67.89 | 52.46 | 55.21 | yes | 393.4 | 1/10 | P2, P7, P8, P9 | WATCH |
+| DDOG | Technology | 60.38 | 47.77 | 53.41 | yes | 196.83 | 1/10 | P2, P7, P8, P9 | WATCH |
+| HUM | Healthcare | 74.49 | 59.42 | 56.1 | yes | 435.46 | 0/10 | P2, P7, P8, P9, P10 | WATCH |
+| GILD | Healthcare | 68.8 | 57.78 | 49.36 | yes | 163.33 | 0/10 | P2, P7, P8, P9, P10 | WATCH |
+| MPC | Energy | 71.68 | 51.14 | 48.46 | yes | 366.05 | 0/10 | P2, P7, P8, P9, P10 | WATCH |
 
-| Ticker | Sector | M-RSI | W-RSI | D-RSI | Score | Max | Scorer | Final call | Notes |
-|--------|--------|-------|-------|-------|-------|-----|--------|-----------|-------|
-| CRWD | Technology | 83.4 | 68.0 | 60.4 [BRS] | 8/8 | 8 | ENTER | **BLOCKED (chase)** | Live $247.28 = +4.07% vs Fri close, exceeds 3% max chase ($244.74). Nearest resistance $250.30 now only ~1.2% away (P9 would fail on live data). Daily bearish divergence flagged. Monthly RSI 83 extended. → Watchlist, re-check on pullback |
-| AAPL | Technology | 73.4 | 64.9 | 63.8 | 3/8 | 8 | SKIP | SKIP | P9 (2.13% to res), P10 (red vol 1.24x) |
+### ABCT1 (48, information only)
+RVTY, CTAS, CAH, FTNT, DRI, ANET, ICE, CPAY, GEN, CHTR, CME, CBOE, ZS, VZ, WTW, TSN, RSG, FOXA, APP, COR, AJG, ROIV, FOX, EXPD, OKTA, CHD, P, OMC, BR, PLTR, VMRK, MMM, FFIV, ALLE, CVNA, MSCI, VTRS, KR, GM, ECL, DG, HUM, AIZ, GE, VTR, KO, AMZN, CCL
 
-### Bullish — 16 scanned
-
-| Ticker | Sector | M-RSI | W-RSI | D-RSI | Score | Max | Scorer | Key blockers |
-|--------|--------|-------|-------|-------|-------|-----|--------|--------------|
-| **ASML** | Technology | 63.3 | 53.5 | 48.5 [BRS] | **8/10** | 10 | **ENTER** | P8 (green vol 0.99x), P10 (red vol 1.40x — see caveats) |
-| **LLY** | Healthcare | 74.1 | 54.4 | 47.0 [BRS] | **6/10** | 10 | **ENTER (marginal)** | P9 (1.52% to res) |
-| DDOG | Technology | 65.4 | 55.0 | 48.9 [BRS] | 5/10 | 10 | SKIP | P9 (2.04%), P10 (red vol 1.08x) |
-| TXN | Technology | 62.9 | 51.0 | 51.2 [BRS] | 5/10 | 10 | SKIP | P9 (0.23% — at resistance), P10 (1.01x) |
-| SCHW | Financials | 64.0 | 57.6 | 42.3 [BRS] | 4/10 | 10 | SKIP | P2 (Fin 54.54), P9 (1.01%) |
-| NVDA | Technology | 70.6 | 56.9 | 54.0 [BRS] | 4/10 | 10 | SKIP | P7 (2.57% from support), P9 (1.27%) |
-| CSCO | Technology | 78.1 | 54.1 | 46.1 [BRS] | 4/10 | 10 | SKIP | P8, P9 (2.46%), P10 (1.22x) |
-| MA | Financials | 62.6 | 57.2 | 44.1 | 3/10 | 10 | SKIP | P2, P8 (0.95x), P9 (1.98%) |
-| CAT | Industrials | 63.8 | 48.0 | 47.8 [BRS] | 3/10 | 10 | SKIP | P2 (Ind 43.0), P8, P9 (2.67%) |
-| EQIX | Real Estate | 67.1 | 49.8 | 45.1 [BRS] | 3/10 | 10 | SKIP | P2 (RE 41.84), P8, P9 (2.51%) |
-| NBIS | Technology | 68.7 | 55.7 | 52.0 [BRS] | 3/10 | 10 | SKIP | P7, P9 (0.40%), P10 |
-| WMT | Cons. Staples | 63.8 | 41.2 | 45.7 [BRS] | 3/10 | 10 | SKIP | P2, P8, P9 (2.50%) |
-| MPWR | Technology | 61.3 | 43.7 | 46.4 [BRS] | 2/10 | 10 | SKIP | P7, P8, P9, P10 |
-| VZ | Comm. Svcs | 60.1 | 53.0 | 42.1 | 2/10 | 10 | SKIP | P2, P8, P9 (0.11%), P10 |
-| C | Financials | 68.9 | 52.0 | 40.9 [BRS] | 2/10 | 10 | SKIP | P2, P8, P9 (1.28%), P10 (1.43x) |
-| ETN | Industrials | 60.7 | 56.4 | 54.8 [BRS] | 1/10 | 10 | SKIP | P2, P7, P9 (0.42%), P10 |
-
-### Filtered by Scanner (near resistance < 5%)
-11 stocks blocked: DE, MU, TSM, TEM, MRVL, SPY, JPM, QQQ, INTC, META, GOOGL.
-
----
+### Filtered Out
+| Ticker | From | M-RSI | W-RSI | D-RSI | Reason |
+|---|---|---|---|---|---|
+| GM | BULLISH | 70.17 | 59.83 | 63.38 | near_resistance (0.67% to 92.28) |
+| ECL | BULLISH | 63.35 | 59.74 | 55.54 | near_resistance (3.01% to 316.05) |
+| AMZN | BULLISH | 67.49 | 59.09 | 63.72 | near_resistance (0.21% to 274.86) |
+| NUE | BULLISH | 69.04 | 58.72 | 61.71 | near_resistance (4.33% to 287.7) |
+| TRGP | BULLISH | 77.59 | 58.54 | 61.78 | near_resistance (0.07% to 316.67) |
+| AAPL | BULLISH | 74.96 | 57.86 | 53.25 | near_resistance (4.33% to 360.81) |
+| MO | BULLISH | 70.07 | 57.64 | 55.05 | near_resistance (3.65% to 80.29) |
+| ALL | BULLISH | 69.85 | 57.6 | 56.26 | near_resistance (4.58% to 276.39) |
+| SPGI | BULLISH | 62.38 | 57.48 | 57.23 | near_resistance (2.32% to 481.07) |
+| CPRT | BULLISH | 65.6 | 57.28 | 66.14 | near_resistance (0.18% to 34.22) |
+| WRB | BULLISH | 65.38 | 56.91 | 53.99 | near_resistance (4.97% to 78.58) |
+| EQIX | BULLISH | 71.13 | 56.55 | 63.73 | near_resistance (0.59% to 1079.1) |
+| ILMN | BULLISH | 65.5 | 56.55 | 58.06 | near_resistance (3.24% to 240.33) |
+| DUK | BULLISH | 60.01 | 56.45 | 55.9 | near_resistance (2.93% to 132.99) |
+| NDSN | BULLISH | 76.2 | 56.11 | 51.05 | near_resistance (4.3% to 340.56) |
+| PGR | BULLISH | 60.76 | 56.06 | 54.91 | near_resistance (4.27% to 240.29) |
+| KMI | BULLISH | 73.17 | 55.85 | 64.68 | near_resistance (2.14% to 34.8) |
+| EMR | BULLISH | 79.52 | 55.82 | 54.96 | near_resistance (4.8% to 172.25) |
+| KIM | BULLISH | 66.87 | 55.66 | 52.85 | near_resistance (4.75% to 26.23) |
+| WMB | BULLISH | 61.93 | 55.53 | 63.96 | near_resistance (4.72% to 78.34) |
+| ECHO | BULLISH | 61.43 | 55.51 | 62.61 | near_resistance (2.08% to 105.03) |
+| URI | BULLISH | 65.48 | 55.43 | 57.35 | near_resistance (2.81% to 1171.57) |
+| OKE | BULLISH | 68.62 | 54.87 | 63.13 | near_resistance (4.85% to 99.55) |
+| TEL | BULLISH | 65.14 | 54.86 | 58.18 | near_resistance (1.24% to 223.1) |
+| GRMN | BULLISH | 62.09 | 54.74 | 56.93 | near_resistance (3.73% to 296.38) |
+| D | BULLISH | 61.63 | 54.46 | 55.86 | near_resistance (4.61% to 70.07) |
+| VLO | BULLISH | 74.37 | 54.31 | 57.64 | near_resistance (3.77% to 379.28) |
+| BALL | BULLISH | 60.55 | 54.21 | 52.5 | near_resistance (4.83% to 67.88) |
+| IGV | BULLISH | 65.56 | 53.94 | 59.4 | near_resistance (1.0% to 105.93) |
+| NSC | BULLISH | 60.18 | 53.93 | 57.97 | near_resistance (3.28% to 343.34) |
+| IEX | BULLISH | 71.42 | 53.34 | 51.11 | near_resistance (4.74% to 242.05) |
+| CVX | BULLISH | 65.59 | 52.65 | 53.41 | near_resistance (4.8% to 219.85) |
+| AME | BULLISH | 68.58 | 52.5 | 55.29 | near_resistance (1.77% to 245.56) |
+| HPE | BULLISH | 63.58 | 52.39 | 58.6 | near_resistance (1.32% to 51.59) |
+| PH | BULLISH | 69.75 | 52.16 | 55.43 | near_resistance (2.51% to 978.71) |
+| LNT | BULLISH | 62.21 | 52.11 | 52.17 | near_resistance (4.54% to 74.54) |
+| SKYD | BULLISH | 69.92 | 51.76 | 69.99 | near_resistance (0.46% to 8.81) |
+| TPR | BULLISH | 68.46 | 51.68 | 59.04 | near_resistance (4.2% to 135.22) |
+| IBKR | BULLISH | 62.44 | 51.04 | 58.96 | near_resistance (1.05% to 83.74) |
+| CNP | BULLISH | 65.12 | 50.99 | 54.79 | near_resistance (3.87% to 42.44) |
+| AXON | BULLISH | 64.91 | 50.91 | 64.98 | near_resistance (4.12% to 458.26) |
+| ZBRA | BULLISH | 60.37 | 50.62 | 51.15 | near_resistance (3.56% to 337.25) |
+| SPY | BULLISH | 73.75 | 50.46 | 56.72 | near_resistance (3.1% to 763.01) |
+| SCHW | BULLISH | 66.17 | 50.13 | 60.08 | near_resistance (0.08% to 95.69) |
+| QQQ | BULLISH | 64.27 | 49.72 | 56.6 | near_resistance (2.17% to 695.57) |
+| NWS | BULLISH | 60.35 | 49.02 | 58.21 | near_resistance (0.54% to 30.58) |
+| DELL | BULLISH | 60.77 | 48.58 | 55.3 | near_resistance (4.81% to 387.49) |
+| EME | BULLISH | 62.86 | 47.6 | 56.68 | near_resistance (2.24% to 705.33) |
+| REG | BULLISH | 61.39 | 45.49 | 47.04 | near_resistance (4.11% to 76.61) |
 
 ## Today's Entry Plan
 
-### Trade/Hold Decision: ENTER 2 candidate(s) — ASML (primary), LLY (marginal, lowest priority)
-**Weekly budget:** 0/3 used, 0/5 positions. **No orders placed by this routine.** Plans below use live Alpaca prices at 12:15 ET; re-validate at execution (chase ≤ +3% over Fri close, re-run scorer).
+**Decision: HOLD (market closed).** 10 stocks score >= 6 and are reference candidates for Monday, subject to a fresh run. Weekly limit is 3 entries.
 
-#### 1. ASML — BULLISH tier — Score 8/10 — Bracket order
-- **Thesis:** Daily BRS confirmed (D-RSI 48.5, up from 42.8). Tech sector (XLK W-RSI 63.4) now passes P2. Price ~2.4% above support $1,639.25 with 6.6% room (Fri basis) to resistance $1,789.29. Last candle green, 1.31x avg volume, closes in upper half.
-- **Entry:** ~$1,701.56 live (Fri close $1,679.25; +1.33%; max chase $1,729.63)
-- **Stop:** $1,650.51 (−3.0%) — sits just above support $1,639.25; a close below support invalidates the setup
-- **T1:** $1,803.65 (2R, exit 50% + trail stop to swing low) | T2: $1,854.69
-- **Shares:** 2 | Value ≈ $3,403 (3.4% of equity) | Risk ≈ $102 (0.10% of capital) | R/R at T1: 2.0
-- **Order type:** Bracket (market entry, day; stop + T1 atomic)
-- **Caveats:** (a) P10 failed — last 4 red candles averaged 1.40x the 20-day volume (all 4 above average): that is conviction selling per the strategy's Adverse Low Move rule, and P8 also missed (0.99x). Score qualifies via P2+P7+P9 (8 pts) only. (b) Score is on Friday's close; at the live price, distance to support is ~3.7% and to resistance ~5.2%, so the P7 buffer has shrunk and P9 is barely above the 5% line. (c) T1 ($1,803.65) is ~0.8% above the nearest resistance ($1,789.29). (d) Earnings Oct 14 — outside the 5-day window.
+| Ticker | Score | Entry | Stop (risk) | T1 | R/R | Shares | Value | Next earnings | Ex-div |
+|---|---|---|---|---|---|---|---|---|---|
+| HST | 8/10 | 24.0 | 23.77 (0.96%) | 25.25 | 5.43 | 208 | $4,992 | Feb 10 | 12-31 |
+| STT | 8/10 | 158.84 | 154.07 (3.0%) | 168.62 | 2.05 | 31 | $4,924 | Jan 15 | none near |
+| AIZ | 7/10 | 305.38 | 296.22 (3.0%) | 325.73 | 2.22 | 16 | $4,886 | Feb 9 | none near |
+| MRK | 7/10 | 138.86 | 138.12 (0.53%) | 147.53 | 11.72 | 36 | $4,999 | Feb 2 | none near |
+| BNY | 7/10 | 142.03 | 140.12 (1.34%) | 150.24 | 4.3 | 35 | $4,971 | Jan 15 | none near |
+| HAS | 6/10 | 107.54 | 104.31 (3.0%) | 120.74 | 4.09 | 46 | $4,947 | Feb 9 | none near |
+| INVH | 6/10 | 28.28 | 27.43 (3.01%) | 30.37 | 2.46 | 176 | $4,977 | Feb 17 | 12-29 |
+| PFG | 6/10 | 99.53 | 96.54 (3.0%) | 109.03 | 3.18 | 50 | $4,976 | Feb 8 | none near |
+| JPM | 6/10 | 311.52 | 307.64 (1.25%) | 329.89 | 4.73 | 16 | $4,984 | Jan 14 | 01-06 |
+| C | 6/10 | 112.27 | 109.62 (2.36%) | 120.84 | 3.23 | 44 | $4,940 | Jan 14 | none near |
 
-#### 2. LLY — BULLISH tier — Score 6/10 (threshold minimum) — Bracket order — LOW CONVICTION
-- **Thesis:** Daily BRS, healthcare (XLV W-RSI 60.77) just above 60, price sitting on support/CIP/gap (0.45% above $1,147.31), red-candle volume low (0.77x).
-- **Entry:** ~$1,158.77 live (Fri close $1,152.46; +0.55%; max chase $1,187.03)
-- **Stop:** $1,141.57 (−1.48%)
-- **T1:** $1,193.17 (2R) | T2: $1,210.37
-- **Shares:** 4 | Value ≈ $4,635 (4.6%) | Risk ≈ $69 | R/R at T1: 2.0
-- **Order type:** Bracket
-- **Caveats:** Fails P9 (the highest-weight parameter, 4 pts). Nearest resistance is $1,170.02, only ~1.0% above the live price, and T1 sits ~2% *beyond* it — reward to actual resistance is only ~0.65R. XLV just crossed 60 and could slip back under (P2 flip → score 4/10). Recommend market-open only take this if price pulls back toward support (~$1,147–1,152) or clears $1,170 on volume; otherwise skip.
+All are BULLISH tier; order type = bracket (market, day). Each is capped at 5% of equity.
 
-**Priority if only one is taken:** ASML > LLY. Neither is required — HOLD (no trade) is a valid outcome.
+Suggested order if still valid Monday:
+1. **STT** (8/10): stop 3.0%, R/R 2.05. Earnings Jan 15.
+2. **HST** (8/10): R/R 5.43 but the stop is under 1% and ex-div is 12-31.
+3. **AIZ** (7/10): stop 3.0%, R/R 2.22. P8 failed (weak green volume).
 
-### Blocked / Watch-only (no entry)
-- **CRWD (8/8 scorer ENTER → BLOCKED):** 8F alert — chase rule (live +4.07% > 3% cap), price ~1.2% from resistance $250.30 at live, bearish daily divergence, monthly RSI 83.4 extended. Next action: watchlist; reconsider only after a pullback (support gap zone $213–216) with fresh scorer run.
-- **Watchlist only:** DDOG (5), TXN (5), SCHW (4), NVDA (4), CSCO (4), MA (3), CAT (3), EQIX (3)
-
----
-
-## Summary
-- Gate: POSITIVE (SPX M/W 74.2/64.0, VIX 14.9; 10Y 4.97% and Fed hike = caution)
-- Tickers scanned: 137 (degraded — S&P 500 constituent fetch failed) | Errors: 0
-- EB Pullback: 0 | EB Momentum: 2 scanned, 1 scorer-ENTER (CRWD, blocked on chase) | Bullish: 16 scanned, 2 ENTER (ASML 8/10, LLY 6/10)
-- Filtered by scanner: 11 (near resistance)
-- Plan: ASML primary (2 sh), LLY marginal (4 sh, conditional). Budget 0/3.
+Caution: MRK's stop (0.5%) is within normal daily noise, so its 11.7 R/R is overstated.
